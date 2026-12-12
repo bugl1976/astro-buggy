@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Patrouille lunaire</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Moon Patrol</title>
   <style>
     body {
       margin: 0;
@@ -38,6 +38,38 @@
     }
     button:active { background: #ff9f1c; color: #0d0221; }
     p { margin: 0; font-size: 14px; opacity: 0.8; text-align: center; padding: 0 12px; }
+    #astuce { display: none; }
+
+    /* Téléphone en portrait : on suggère de tourner l'écran */
+    @media (orientation: portrait) and (max-width: 700px) {
+      #astuce { display: block; }
+    }
+
+    /* Téléphone en paysage : le jeu prend tout l'écran, les boutons passent par-dessus */
+    @media (orientation: landscape) and (max-height: 520px) {
+      body { display: block; min-height: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+      canvas {
+        display: block;
+        margin: 0 auto;
+        width: min(100vw, 200vh);
+        width: min(100vw, 200dvh);
+        height: min(50vw, 100vh);
+        height: min(50vw, 100dvh);
+        border: none;
+        border-radius: 0;
+      }
+      #boutons {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        justify-content: space-between;
+        padding: 0 max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        pointer-events: none;      /* seuls les boutons réagissent au doigt */
+      }
+      button { pointer-events: auto; opacity: 0.55; padding: 22px 38px; }
+      .clavier { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -48,7 +80,8 @@
     <button id="btnTir">Tirer</button>
   </div>
 
-  <p>Clavier : Espace ou ↑ pour sauter, X ou Entrée pour tirer (devant et en l'air).</p>
+  <p id="astuce">Astuce : tourne ton téléphone en mode paysage pour jouer plus confortablement.</p>
+  <p class="clavier">Clavier : Espace ou ↑ pour sauter, X ou Entrée pour tirer (devant et en l'air).</p>
 
   <script>
     // ---------- 1. Préparation ----------
@@ -419,7 +452,7 @@
         ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = "#f4efff";
         ctx.font = "bold 36px Verdana";
-        const titre = etat === "titre" ? "Patrouille lunaire" : etat === "gagne" ? "Mission accomplie !" : "Fin de mission";
+        const titre = etat === "titre" ? "Moon Patrol" : etat === "gagne" ? "Mission accomplie !" : "Fin de mission";
         ctx.fillText(titre, W / 2, H / 2 - 30);
         ctx.font = "18px Verdana";
         if (etat !== "titre") ctx.fillText("Score : " + (points + Math.floor(distance / 10)), W / 2, H / 2 + 6);
