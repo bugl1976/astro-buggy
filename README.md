@@ -122,6 +122,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.22** : correction de l'affichage du score en fin de partie (le panneau ne coupe plus le haut).
 - **v0.21** : bonus or (1000 points, rare), vaisseau géant en trois phases, retrait du bouton Partager (le lien de la page suffit).
 - **v0.20** : compte à rebours de 3 secondes avant chaque partie, bouton Partager (menu du téléphone ou copie du lien), écran de fin plus détaillé, bouton pause plus grand.
 - **v0.19** : bonus remontés pour être attrapés en sautant ; pendant le combat contre le vaisseau géant, le défilement ralentit sans s'arrêter.
