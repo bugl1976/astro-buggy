@@ -80,6 +80,7 @@
       }
       #btnSaut { left: max(18px, env(safe-area-inset-left)); }
       #btnTir { right: max(18px, env(safe-area-inset-right)); }
+      #btnSon { top: 8px; bottom: auto; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; font-size: 22px; }
       .clavier { display: none; }
     }
   </style>
@@ -90,10 +91,11 @@
   <div id="boutons">
     <button id="btnSaut">Sauter</button>
     <button id="btnTir">Tirer</button>
+    <button id="btnSon" aria-label="Activer ou couper le son">🔊</button>
   </div>
 
   <p id="astuce">Astuce : tourne ton téléphone en mode paysage pour jouer plus confortablement.</p>
-  <p class="clavier">Clavier : Espace ou ↑ pour sauter, X ou Entrée pour tirer (devant et en l'air).</p>
+  <p class="clavier">Clavier : Espace ou ↑ pour sauter, X ou Entrée pour tirer (devant et en l'air). M pour couper le son.</p>
 
   <script>
     // ---------- 1. Préparation ----------
@@ -105,16 +107,16 @@
 
     // ---------- 2. Réglages (modifie-les pour t'amuser !) ----------
     const VIES_DEPART = 3;
-    const VITESSE_DEPART = 4;           // vitesse de défilement du décor
-    const GAIN_VITESSE = 0.5;           // vitesse gagnée à chaque point de passage
-    const DISTANCE_POINT = 3000;        // distance entre deux points de passage
-    const POINT_FINAL = 4;              // 4 = on gagne en atteignant le point E
+    const VITESSE_DEPART = 3;           // vitesse au début (lente)
+    const VITESSE_FIN = 5.5;            // vitesse à la fin (elle monte doucement)
+    const DISTANCE_POINT = 4000;        // distance entre deux points de passage
+    const POINT_FINAL = 5;              // 5 = on gagne en atteignant le point F
     const FORCE_SAUT = 11.2;
     const GRAVITE = 0.55;
 
     // ---------- 3. État du jeu ----------
     let etat = "titre";                 // "titre", "jeu", "perdu" ou "gagne"
-    let vies, points, distance, section, temps, vitesse;
+    let vies, points, distance, section, temps, vitesse, difficulte = 0;
     let obstacles, balles, vaisseaux, bombes, explosions;
     let prochainObstacle, prochainVaisseau, cooldownTir, invincible, messageTemps;
     let toucheTir = false;
@@ -138,20 +140,21 @@
       vaisseaux = [];
       bombes = [];
       explosions = [];
-      prochainObstacle = 400;
-      prochainVaisseau = 150;
+      prochainObstacle = 500;
+      prochainVaisseau = 300;
       cooldownTir = 0;
       invincible = 0;
       messageTemps = 90;
       buggy.y = SOL;
       buggy.vy = 0;
       etat = "jeu";
+      demarrerMusique();
     }
 
     // ---------- 4. Commandes ----------
     function sauter() {
       if (etat !== "jeu") { nouvellePartie(); return; }
-      if (buggy.y >= SOL && buggy.vy === 0) buggy.vy = -FORCE_SAUT;
+      if (buggy.y >= SOL && buggy.vy === 0) { buggy.vy = -FORCE_SAUT; bip(300, 650, 0.16, "square", 0.12); }
     }
 
     document.addEventListener("keydown", (e) => {
@@ -194,23 +197,154 @@
       }
     });
 
+    // ---------- Son : musique composée pour ce jeu (style jeu d'arcade) et bruitages ----------
+    let audio = null, volume = null, bruit = null, sonActif = true;
+    let pasMusique = 0, prochainTemps = 0;
+    const DUREE_PAS = 0.2;                       // durée d'une croche, en secondes
+    const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);   // numéro de note -> fréquence
+
+    // Quatre mesures de huit pas : La mineur, Fa, Do, Sol
+    const BASSES = [45, 41, 48, 43];
+    const MELODIE = [
+      69, null, 72, null, 76, null, 72, 69,
+      65, null, 69, null, 72, null, 69, 65,
+      67, null, 72, null, 76, null, 79, 76,
+      74, null, 71, null, 67, null, 71, 74
+    ];
+
+    function demarrerMusique() {
+      try {
+        if (!audio) {
+          audio = new (window.AudioContext || window.webkitAudioContext)();
+          volume = audio.createGain();
+          volume.gain.value = sonActif ? 0.5 : 0;
+          volume.connect(audio.destination);
+          // Un petit bruit blanc, utilisé pour le charleston
+          bruit = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.1), audio.sampleRate);
+          const d = bruit.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          setInterval(planifierMusique, 50);
+        }
+        if (audio.state === "suspended") audio.resume();
+        pasMusique = 0;
+        prochainTemps = audio.currentTime + 0.1;
+      } catch (e) { /* pas de son possible : le jeu continue sans */ }
+    }
+
+    function note(freq, debut, duree, type, vol) {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, debut);
+      gain.gain.exponentialRampToValueAtTime(0.001, debut + duree);
+      osc.connect(gain);
+      gain.connect(volume);
+      osc.start(debut);
+      osc.stop(debut + duree + 0.02);
+    }
+
+    function grosseCaisse(t) {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(140, t);
+      osc.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+      gain.gain.setValueAtTime(0.7, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      osc.connect(gain);
+      gain.connect(volume);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    }
+
+    function charleston(t) {
+      const src = audio.createBufferSource();
+      const filtre = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      src.buffer = bruit;
+      filtre.type = "highpass";
+      filtre.frequency.value = 7000;
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      src.connect(filtre);
+      filtre.connect(gain);
+      gain.connect(volume);
+      src.start(t);
+      src.stop(t + 0.05);
+    }
+
+    // Prépare les notes un peu à l'avance pour que le rythme reste régulier
+    function planifierMusique() {
+      if (!audio) return;
+      if (audio.state !== "running" || etat !== "jeu") {
+        prochainTemps = Math.max(prochainTemps, audio.currentTime + 0.1);   // la musique s'arrête hors partie
+        return;
+      }
+      while (prochainTemps < audio.currentTime + 0.25) {
+        const pas = pasMusique % 32;
+        const dansMesure = pas % 8;
+        const racine = BASSES[Math.floor(pas / 8)];
+        note(mtof(dansMesure === 2 || dansMesure === 6 ? racine + 12 : racine), prochainTemps, DUREE_PAS * 0.9, "triangle", 0.5);
+        const m = MELODIE[pas];
+        if (m) note(mtof(m), prochainTemps, DUREE_PAS * 1.4, "square", 0.12);
+        if (dansMesure % 4 === 0) grosseCaisse(prochainTemps);
+        if (dansMesure % 2 === 1) charleston(prochainTemps);
+        pasMusique++;
+        prochainTemps += DUREE_PAS;
+      }
+    }
+
+    // Petits bruitages : la fréquence glisse de "debut" à "fin"
+    function bip(debut, fin, duree, type, vol) {
+      if (!audio || audio.state !== "running") return;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      const t = audio.currentTime;
+      osc.type = type;
+      osc.frequency.setValueAtTime(debut, t);
+      osc.frequency.exponentialRampToValueAtTime(fin, t + duree);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duree);
+      osc.connect(gain);
+      gain.connect(volume);
+      osc.start(t);
+      osc.stop(t + duree + 0.02);
+    }
+
+    // Bouton et touche M : couper ou remettre le son
+    const btnSon = document.getElementById("btnSon");
+    function basculerSon() {
+      sonActif = !sonActif;
+      btnSon.textContent = sonActif ? "🔊" : "🔇";
+      if (volume) volume.gain.value = sonActif ? 0.5 : 0;
+    }
+    btnSon.addEventListener("pointerdown", (e) => { e.preventDefault(); basculerSon(); });
+    document.addEventListener("keydown", (e) => { if (e.code === "KeyM") basculerSon(); });
+    // Pas de son quand l'onglet est caché
+    document.addEventListener("visibilitychange", () => {
+      if (!audio) return;
+      if (document.hidden) audio.suspend(); else audio.resume();
+    });
+
     // ---------- 5. Actions du jeu ----------
     function tirer() {
       // Un tir devant et un tir vers le haut, comme dans le jeu d'origine
       balles.push({ type: "devant", x: buggy.x + buggy.l, y: buggy.y - 16, depart: buggy.x + buggy.l });
       balles.push({ type: "haut", x: buggy.x + buggy.l * 0.6, y: buggy.y - 30 });
       cooldownTir = 18;
+      bip(900, 300, 0.08, "square", 0.08);
     }
 
     function creerObstacle() {
       if (Math.random() < 0.5) {
-        obstacles.push({ type: "cratere", x: W + 20, l: 70 + Math.random() * 30 });
+        obstacles.push({ type: "cratere", x: W + 20, l: 60 + difficulte * 25 + Math.random() * 15 });
       } else {
-        obstacles.push({ type: "rocher", x: W + 20, l: 24 + Math.random() * 12, h: 20 + Math.random() * 14 });
+        obstacles.push({ type: "rocher", x: W + 20, l: 24 + Math.random() * 10, h: 16 + difficulte * 8 + Math.random() * 10 });
       }
     }
 
-    function explosion(x, y) { explosions.push({ x, y, age: 0 }); }
+    function explosion(x, y) { explosions.push({ x, y, age: 0 }); bip(220, 40, 0.3, "sawtooth", 0.15); }
 
     function perdreVie() {
       vies--;
@@ -234,7 +368,8 @@
     function mettreAJour() {
       if (etat !== "jeu") return;
       temps++;
-      vitesse = VITESSE_DEPART + section * GAIN_VITESSE;
+      difficulte = Math.min(1, distance / (DISTANCE_POINT * POINT_FINAL));   // de 0 (début) à 1 (fin)
+      vitesse = VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * difficulte;
       distance += vitesse;
       if (invincible > 0) invincible--;
       if (cooldownTir > 0) cooldownTir--;
@@ -252,7 +387,7 @@
       prochainObstacle -= vitesse;
       if (prochainObstacle <= 0) {
         creerObstacle();
-        prochainObstacle = 300 + Math.random() * 220;
+        prochainObstacle = 460 - difficulte * 170 + Math.random() * 160;
       }
 
       // Déplacement et collisions des obstacles
@@ -261,7 +396,7 @@
         if (invincible > 0) continue;
         if (o.type === "cratere" && buggy.y >= SOL) {
           const centre = buggy.x + buggy.l / 2;
-          if (centre > o.x + 8 && centre < o.x + o.l - 8) perdreVie();
+          if (centre > o.x + 14 && centre < o.x + o.l - 14) perdreVie();
         }
         if (o.type === "rocher" && chevauche(rectBuggy(), { x: o.x, y: SOL - o.h, l: o.l, h: o.h })) {
           perdreVie();
@@ -300,14 +435,14 @@
       // Vaisseaux ennemis
       prochainVaisseau--;
       if (prochainVaisseau <= 0) {
-        vaisseaux.push({ x: W + 30, yBase: 40 + Math.random() * 80, y: 60, vx: -(vitesse + 1 + Math.random() * 1.5), phase: Math.random() * 6, bombe: false });
-        prochainVaisseau = 90 + Math.random() * 120;
+        if (difficulte >= 0.08) vaisseaux.push({ x: W + 30, yBase: 40 + Math.random() * 80, y: 60, vx: -(vitesse + 0.5 + Math.random()), phase: Math.random() * 6, bombe: false });
+        prochainVaisseau = 260 - difficulte * 130 + Math.random() * 100;
       }
       for (const v of vaisseaux) {
         v.x += v.vx;
         v.y = v.yBase + Math.sin((temps + v.phase * 10) / 20) * 15;
         // Il lâche une bombe quand il approche du buggy
-        if (!v.bombe && v.x < buggy.x + 240 && v.x > buggy.x + 40 && Math.random() < 0.06) {
+        if (!v.bombe && v.x < buggy.x + 240 && v.x > buggy.x + 40 && Math.random() < 0.015 + difficulte * 0.04) {
           v.bombe = true;
           bombes.push({ x: v.x + 15, y: v.y + 14, dx: v.vx * 0.6 });
         }
@@ -315,7 +450,7 @@
       vaisseaux = vaisseaux.filter((v) => v.x > -50);
 
       // Bombes
-      for (const b of bombes) { b.x += b.dx; b.y += 3.5; }
+      for (const b of bombes) { b.x += b.dx; b.y += 2.5 + difficulte * 1.2; }
       for (const b of bombes) {
         if (b.y >= SOL) { explosion(b.x, SOL - 4); b.mort = true; }
         else if (invincible === 0 && chevauche(rectBuggy(), { x: b.x - 4, y: b.y - 4, l: 8, h: 8 })) {
@@ -334,6 +469,7 @@
         section++;
         messageTemps = 120;
         points += 200;
+        if (vies < 5) vies++;      // une vie bonus à chaque point de passage
         if (section >= POINT_FINAL) etat = "gagne";
       }
     }
