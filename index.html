@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Moon Patrol</title>
+  <title>Astro Buggy</title>
   <style>
     body {
       margin: 0;
@@ -623,7 +623,7 @@
         ctx.fillRect(0, 0, W, H);
         ctx.fillStyle = "#f4efff";
         ctx.font = "bold 36px Verdana";
-        const titre = etat === "titre" ? "Moon Patrol" : etat === "gagne" ? "Mission accomplie !" : "Fin de mission";
+        const titre = etat === "titre" ? "Astro Buggy" : etat === "gagne" ? "Mission accomplie !" : "Fin de mission";
         ctx.fillText(titre, W / 2, H / 2 - 30);
         ctx.font = "18px Verdana";
         if (etat !== "titre") ctx.fillText("Score : " + (points + Math.floor(distance / 10)), W / 2, H / 2 + 6);
