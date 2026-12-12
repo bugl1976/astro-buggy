@@ -110,7 +110,6 @@
       #btnSaut { left: max(18px, env(safe-area-inset-left)); }
       #btnTir { right: max(18px, env(safe-area-inset-right)); }
       #btnSon { top: 8px; bottom: auto; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; font-size: 22px; }
-      #btnPlein { top: 8px; bottom: auto; left: calc(50% + 40px); width: 48px; height: 48px; font-size: 22px; }
       .clavier { display: none; }
     }
   </style>
@@ -122,7 +121,6 @@
     <button id="btnSaut">Sauter</button>
     <button id="btnTir">Tirer</button>
     <button id="btnSon" aria-label="Activer ou couper le son">🔊</button>
-    <button id="btnPlein" aria-label="Plein écran" hidden>⛶</button>
   </div>
 
   <p id="astuce">Astuce : tourne ton téléphone en mode paysage pour jouer plus confortablement.</p>
@@ -198,7 +196,7 @@
       vaisseaux = [];
       bombes = [];
       explosions = [];
-      prochainObstacle = 500;
+      prochainObstacle = 900;
       prochainVaisseau = 300;
       cooldownTir = 0;
       invincible = 0;
@@ -243,19 +241,6 @@
     window.addEventListener("orientationchange", ajusterTaille);
     ajusterTaille();
 
-    // Plein écran : un bouton à toucher soi-même, visible seulement sur l'écran d'accueil.
-    // Le navigateur affiche alors son petit message à ce moment-là, et plus en pleine partie.
-    const btnPlein = document.getElementById("btnPlein");
-    const pleinEcranPossible = window.matchMedia("(pointer: coarse)").matches && !!document.documentElement.requestFullscreen;
-    function majBoutonPlein() {
-      btnPlein.hidden = !(pleinEcranPossible && !document.fullscreenElement && etat !== "jeu");
-    }
-    btnPlein.addEventListener("click", () => {
-      document.documentElement.requestFullscreen().then(() => {
-        if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
-      }).catch(() => {});
-    });
-    document.addEventListener("fullscreenchange", majBoutonPlein);
 
     // ---------- Son : musique composée pour ce jeu (style jeu d'arcade) et bruitages ----------
     let audio = null, volume = null, bruit = null, sonActif = true;
@@ -431,7 +416,6 @@
     function surveillerEtat() {
       if (etat === etatAffiche) return;
       etatAffiche = etat;
-      majBoutonPlein();
       if (etat === "perdu" || etat === "gagne") {
         tempsFin = performance.now();
         finDePartie();
@@ -834,7 +818,6 @@
     // Initialisation pour l'écran de titre
     nouvellePartie();
     etat = "titre";
-    majBoutonPlein();
     requestAnimationFrame(boucle);
   </script>
 </body>

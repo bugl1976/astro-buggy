@@ -28,7 +28,7 @@ Atteindre le point F en passant les points de passage A, B, C, D et E, avec 3 vi
 | Commencer ou rejouer | Espace, X ou Entrée | Appui sur l'écran |
 
 Sur téléphone, le mode **paysage** est conseillé.
-- **Android (Chrome)** : touche le bouton ⛶ sur l'écran d'accueil pour passer en plein écran (le navigateur affiche alors un court message, avant que la partie commence). Tu peux aussi utiliser le menu du navigateur, puis « Ajouter à l'écran d'accueil ».
+- **Android (Chrome)** : utilise le menu du navigateur, puis « Ajouter à l'écran d'accueil », et lance le jeu depuis l'icône créée.
 - **iPhone (Safari)** : le plein écran n'est pas possible dans une page web. Utilise **Partager**, puis **Sur l'écran d'accueil**, et lance le jeu depuis l'icône créée.
 
 ## Lancer le jeu sur ton ordinateur
@@ -117,6 +117,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.10** : retrait du bouton plein écran (le message du navigateur masquait le début de la partie) et premier obstacle plus tardif.
 - **v0.9** : le plein écran se déclenche avec un bouton ⛶ sur l'écran d'accueil au lieu d'un déclenchement automatique, pour que le message du navigateur ne cache plus le jeu au départ.
 - **v0.8** : la musique démarre dès la première partie sur téléphone, plus de message « Point A » au départ, appui long désactivé sur les boutons et le jeu.
 - **v0.7** : tableau des scores partagé en ligne avec Firebase (pseudo en fin de partie, top 10), meilleur score gardé sur l'appareil, panneau de fin de partie, projet Firebase `astro-buggy` relié.
