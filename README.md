@@ -10,7 +10,7 @@ Le code, les graphismes et la musique sont originaux. Le jeu s'inspire des jeux 
 
 ## But du jeu
 
-Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement s'arrête pendant le combat.
+Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement ralentit pendant le combat, sans jamais s'arrêter.
 
 - Saute par-dessus les **cratères**.
 - Tire devant toi pour détruire les **rochers** et les **mines** (pointes rouges au sol).
@@ -122,6 +122,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.19** : bonus remontés pour être attrapés en sautant ; pendant le combat contre le vaisseau géant, le défilement ralentit sans s'arrêter.
 - **v0.18** : bonus placés à la hauteur du buggy, plus faciles à attraper.
 - **v0.17** : parcours allongé jusqu'au point H, et vaisseau géant (boss) au point G à vaincre avec les tirs vers le haut.
 - **v0.16** : chaque buggy a maintenant sa propre forme (classique, rapide, costaud, bulle), en plus de sa couleur.

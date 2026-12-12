@@ -472,7 +472,7 @@
       prochainBonus--;
       if (prochainBonus <= 0) {
         const types = ["tir", "bouclier", "vie"];
-        const base = 258 + Math.random() * 16;
+        const base = 200 + Math.random() * 12;
         objetsBonus.push({ type: types[Math.floor(Math.random() * types.length)], x: W + 20, base: base, y: base, phase: Math.random() * 6, pris: false });
         prochainBonus = 900 + Math.random() * 600;
       }
@@ -770,7 +770,7 @@
       temps++;
       difficulte = Math.min(1, distance / (DISTANCE_POINT * POINT_FINAL));   // de 0 (début) à 1 (fin)
       vitesse = (VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * difficulte) * NIVEAUX[niveau].vitesse;
-      if (boss) vitesse = Math.max(0, Math.min(vitesse, POINT_FINAL * DISTANCE_POINT - 1 - distance));
+      if (boss) vitesse *= 0.6;   // le défilement ralentit pendant le combat
       distance += vitesse;
       if (invincible > 0) invincible--;
       if (cooldownTir > 0) cooldownTir--;
@@ -872,7 +872,7 @@
       explosions = explosions.filter((e) => e.age < 20);
 
       // Points de passage
-      if (distance >= (section + 1) * DISTANCE_POINT) {
+      if (distance >= (section + 1) * DISTANCE_POINT && !(boss && section >= POINT_FINAL - 1)) {
         section++;
         messageTemps = 120;
         points += 200;
