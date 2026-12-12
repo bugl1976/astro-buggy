@@ -46,11 +46,27 @@ Sur téléphone, le mode **paysage** est conseillé.
 
 ```
 astro-buggy/
-├── index.html   Le jeu complet (page, style et code)
-└── README.md    Ce fichier
+├── index.html          La page : structure, et liens vers le style et les scripts
+├── css/
+│   └── style.css       L'apparence (couleurs, boutons, mise en page)
+├── js/                 Le jeu, découpé par thème, chargé dans l'ordre des numéros
+│   ├── 1-config.js            Réglages, niveaux de difficulté, configuration Firebase
+│   ├── 2-etat-commandes.js    État du jeu, nouvelle partie, commandes clavier et tactiles
+│   ├── 4-son.js               Musique et bruitages
+│   ├── 5-classement.js        Meilleur score, classement en ligne, fin de partie
+│   ├── 6-effets.js            Éclats, secousse de l'écran, compte des destructions
+│   ├── 7-bonus.js             Bonus : tir amélioré, bouclier, vie, or
+│   ├── 8-boss.js              Vaisseau géant et ses phases
+│   ├── 9-compte-pause.js      Pause, niveaux, compte à rebours, boutons de l'écran d'accueil
+│   ├── 10-buggy.js            Choix du buggy (couleur et forme)
+│   ├── 11-actions.js          Tirs, obstacles, vaisseaux, bombes
+│   ├── 12-maj.js              Mise à jour du jeu à chaque image
+│   ├── 13-dessin.js           Dessin du décor, du buggy et des messages
+│   └── 14-boucle.js           Boucle principale et démarrage
+└── README.md           Ce fichier
 ```
 
-Tout le jeu tient dans `index.html`. Le script est découpé en sections commentées : réglages, état du jeu, commandes, son, actions, mise à jour, dessin et boucle principale.
+Les fichiers sont chargés dans l'ordre de leur numéro : si tu ajoutes un fichier, pense à le déclarer dans `index.html`, à la bonne place.
 
 ## Réglages
 
@@ -122,6 +138,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.23** : code réorganisé en plusieurs fichiers (css/ et js/), sans changement pour le joueur.
 - **v0.22** : correction de l'affichage du score en fin de partie (le panneau ne coupe plus le haut).
 - **v0.21** : bonus or (1000 points, rare), vaisseau géant en trois phases, retrait du bouton Partager (le lien de la page suffit).
 - **v0.20** : compte à rebours de 3 secondes avant chaque partie, bouton Partager (menu du téléphone ou copie du lien), écran de fin plus détaillé, bouton pause plus grand.
