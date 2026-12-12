@@ -45,6 +45,14 @@
     p { margin: 0; font-size: 14px; opacity: 0.8; text-align: center; padding: 0 12px; }
     #astuce { display: none; }
 
+    /* Pas de menu ni de loupe à l'appui long sur téléphone */
+    canvas, button {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     /* Panneau de fin de partie : score, pseudo et classement */
     #fin {
       position: fixed; inset: 0; z-index: 10;
@@ -102,6 +110,7 @@
       #btnSaut { left: max(18px, env(safe-area-inset-left)); }
       #btnTir { right: max(18px, env(safe-area-inset-right)); }
       #btnSon { top: 8px; bottom: auto; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; font-size: 22px; }
+      #btnPlein { top: 8px; bottom: auto; left: calc(50% + 40px); width: 48px; height: 48px; font-size: 22px; }
       .clavier { display: none; }
     }
   </style>
@@ -113,6 +122,7 @@
     <button id="btnSaut">Sauter</button>
     <button id="btnTir">Tirer</button>
     <button id="btnSon" aria-label="Activer ou couper le son">🔊</button>
+    <button id="btnPlein" aria-label="Plein écran" hidden>⛶</button>
   </div>
 
   <p id="astuce">Astuce : tourne ton téléphone en mode paysage pour jouer plus confortablement.</p>
@@ -192,7 +202,7 @@
       prochainVaisseau = 300;
       cooldownTir = 0;
       invincible = 0;
-      messageTemps = 90;
+      messageTemps = 0;
       buggy.y = SOL;
       buggy.vy = 0;
       etat = "jeu";
@@ -233,18 +243,19 @@
     window.addEventListener("orientationchange", ajusterTaille);
     ajusterTaille();
 
-    // Sur téléphone, le premier appui demande le plein écran (ce qui masque la barre d'adresse)
-    let pleinEcranTente = false;
-    document.addEventListener("pointerup", () => {
-      if (pleinEcranTente || !window.matchMedia("(pointer: coarse)").matches) return;
-      pleinEcranTente = true;
-      const racine = document.documentElement;
-      if (racine.requestFullscreen) {
-        racine.requestFullscreen().then(() => {
-          if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
-        }).catch(() => {});
-      }
+    // Plein écran : un bouton à toucher soi-même, visible seulement sur l'écran d'accueil.
+    // Le navigateur affiche alors son petit message à ce moment-là, et plus en pleine partie.
+    const btnPlein = document.getElementById("btnPlein");
+    const pleinEcranPossible = window.matchMedia("(pointer: coarse)").matches && !!document.documentElement.requestFullscreen;
+    function majBoutonPlein() {
+      btnPlein.hidden = !(pleinEcranPossible && !document.fullscreenElement && etat !== "jeu");
+    }
+    btnPlein.addEventListener("click", () => {
+      document.documentElement.requestFullscreen().then(() => {
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+      }).catch(() => {});
     });
+    document.addEventListener("fullscreenchange", majBoutonPlein);
 
     // ---------- Son : musique composée pour ce jeu (style jeu d'arcade) et bruitages ----------
     let audio = null, volume = null, bruit = null, sonActif = true;
@@ -361,6 +372,16 @@
       osc.stop(t + duree + 0.02);
     }
 
+    // Sur téléphone, le son n'est autorisé qu'une fois le doigt relevé :
+    // tant que le contexte audio est bloqué, on tente de le débloquer à chaque contact
+    function deverrouillerAudio() {
+      if (audio && audio.state === "suspended" && !document.hidden) {
+        const promesse = audio.resume();
+        if (promesse && promesse.catch) promesse.catch(() => {});
+      }
+    }
+    ["pointerup", "touchend", "click", "keydown"].forEach((nom) => document.addEventListener(nom, deverrouillerAudio));
+
     // Bouton et touche M : couper ou remettre le son
     const btnSon = document.getElementById("btnSon");
     function basculerSon() {
@@ -410,6 +431,7 @@
     function surveillerEtat() {
       if (etat === etatAffiche) return;
       etatAffiche = etat;
+      majBoutonPlein();
       if (etat === "perdu" || etat === "gagne") {
         tempsFin = performance.now();
         finDePartie();
@@ -812,6 +834,7 @@
     // Initialisation pour l'écran de titre
     nouvellePartie();
     etat = "titre";
+    majBoutonPlein();
     requestAnimationFrame(boucle);
   </script>
 </body>
