@@ -66,6 +66,8 @@ astro-buggy/
 └── README.md           Ce fichier
 ```
 
+Le numéro de version affiché sur l'écran d'accueil est défini par la constante `VERSION` dans `js/1-config.js` : pense à le mettre à jour à chaque modification.
+
 Les fichiers sont chargés dans l'ordre de leur numéro : si tu ajoutes un fichier, pense à le déclarer dans `index.html`, à la bonne place.
 
 ## Réglages
@@ -138,7 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
-- **v0.23** : code réorganisé en plusieurs fichiers (css/ et js/), sans changement pour le joueur.
+- **v0.23** : code réorganisé en plusieurs fichiers (css/ et js/), sans changement pour le joueur ; numéro de version affiché sur l'écran d'accueil.
 - **v0.22** : correction de l'affichage du score en fin de partie (le panneau ne coupe plus le haut).
 - **v0.21** : bonus or (1000 points, rare), vaisseau géant en trois phases, retrait du bouton Partager (le lien de la page suffit).
 - **v0.20** : compte à rebours de 3 secondes avant chaque partie, bouton Partager (menu du téléphone ou copie du lien), écran de fin plus détaillé, bouton pause plus grand.

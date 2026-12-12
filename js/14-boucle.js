@@ -12,6 +12,7 @@
       surveillerEtat();
       secouerEcran();
       dessiner();
+      dessinerVersion();
       ctx.restore();
       requestAnimationFrame(boucle);
     }

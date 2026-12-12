@@ -290,3 +290,11 @@
       }
     }
 
+// Numéro de version, discret, sur l'écran d'accueil
+function dessinerVersion() {
+  if (etat !== "titre") return;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(244, 239, 255, 0.6)";
+  ctx.font = "12px Verdana";
+  ctx.fillText("v" + VERSION, 12, 20);
+}
