@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Astro Buggy</title>
+  <script src="https://www.gstatic.com/firebasejs/13.1.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore-compat.js"></script>
   <style>
     body {
       margin: 0;
@@ -42,6 +44,25 @@
     button:active { background: #ff9f1c; color: #0d0221; }
     p { margin: 0; font-size: 14px; opacity: 0.8; text-align: center; padding: 0 12px; }
     #astuce { display: none; }
+
+    /* Panneau de fin de partie : score, pseudo et classement */
+    #fin {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px; box-sizing: border-box; overflow-y: auto;
+      background: rgba(13, 2, 33, 0.94); text-align: center;
+    }
+    #fin[hidden], #fin [hidden] { display: none !important; }
+    #fin h2 { margin: 0; font-size: 26px; }
+    #fin p { margin: 0; opacity: 1; }
+    #saisie { display: flex; gap: 8px; align-items: center; justify-content: center; }
+    #pseudo {
+      font: 16px Verdana, Geneva, sans-serif; padding: 10px; width: 150px;
+      border-radius: 6px; border: 2px solid #ff9f1c; background: #1a0b2e; color: #fff;
+    }
+    #fin button { position: static; width: auto; height: auto; padding: 10px 18px; font-size: 16px; border-radius: 8px; opacity: 1; }
+    #finMessage { min-height: 18px; font-size: 14px; color: #ffd166; }
+    #classement { margin: 4px 0 0; padding: 0 0 0 28px; columns: 2; column-gap: 32px; text-align: left; font-size: 14px; }
 
     /* Téléphone en portrait : on suggère de tourner l'écran */
     @media (orientation: portrait) and (max-width: 700px) {
@@ -97,6 +118,22 @@
   <p id="astuce">Astuce : tourne ton téléphone en mode paysage pour jouer plus confortablement.</p>
   <p class="clavier">Clavier : Espace ou ↑ pour sauter, X ou Entrée pour tirer (devant et en l'air). M pour couper le son.</p>
 
+  <div id="fin" hidden>
+    <h2 id="finTitre"></h2>
+    <p id="finScore"></p>
+    <p id="finRecord"></p>
+    <div id="saisie">
+      <input id="pseudo" type="text" maxlength="12" placeholder="Ton pseudo" autocomplete="off">
+      <button id="btnEnvoyer">Enregistrer</button>
+    </div>
+    <p id="finMessage"></p>
+    <div id="blocClassement">
+      <p><strong>Top 10</strong></p>
+      <ol id="classement"></ol>
+    </div>
+    <button id="btnRejouer">Rejouer</button>
+  </div>
+
   <script>
     // ---------- 1. Préparation ----------
     const canvas = document.getElementById("jeu");
@@ -113,6 +150,17 @@
     const POINT_FINAL = 5;              // 5 = on gagne en atteignant le point F
     const FORCE_SAUT = 11.2;
     const GRAVITE = 0.55;
+
+    // ---------- Classement en ligne : colle ici le bloc "firebaseConfig" de ta console Firebase ----------
+    // Tant que les valeurs sont "A_REMPLACER", le jeu fonctionne sans classement en ligne.
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCqeLlAqTJwXpz0-Nm9K3hhyQL14_2VwP0",
+      authDomain: "astro-buggy.firebaseapp.com",
+      projectId: "astro-buggy",
+      storageBucket: "astro-buggy.firebasestorage.app",
+      messagingSenderId: "772169873561",
+      appId: "1:772169873561:web:d1dbd17afde8077fa42008"
+    };
 
     // ---------- 3. État du jeu ----------
     let etat = "titre";                 // "titre", "jeu", "perdu" ou "gagne"
@@ -153,13 +201,14 @@
 
     // ---------- 4. Commandes ----------
     function sauter() {
-      if (etat !== "jeu") { nouvellePartie(); return; }
+      if (etat !== "jeu") { relancer(); return; }
       if (buggy.y >= SOL && buggy.vy === 0) { buggy.vy = -FORCE_SAUT; bip(300, 650, 0.16, "square", 0.12); }
     }
 
     document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;   // on tape un pseudo : le jeu ne réagit pas
       if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); if (!e.repeat) sauter(); }
-      if (e.code === "KeyX" || e.code === "Enter") { e.preventDefault(); toucheTir = true; if (etat !== "jeu") nouvellePartie(); }
+      if (e.code === "KeyX" || e.code === "Enter") { e.preventDefault(); toucheTir = true; if (!e.repeat) relancer(); }
     });
     document.addEventListener("keyup", (e) => {
       if (e.code === "KeyX" || e.code === "Enter") toucheTir = false;
@@ -169,10 +218,10 @@
     const btnSaut = document.getElementById("btnSaut");
     const btnTir = document.getElementById("btnTir");
     btnSaut.addEventListener("pointerdown", (e) => { e.preventDefault(); sauter(); });
-    btnTir.addEventListener("pointerdown", (e) => { e.preventDefault(); toucheTir = true; if (etat !== "jeu") nouvellePartie(); });
+    btnTir.addEventListener("pointerdown", (e) => { e.preventDefault(); toucheTir = true; relancer(); });
     btnTir.addEventListener("pointerup", () => { toucheTir = false; });
     btnTir.addEventListener("pointerleave", () => { toucheTir = false; });
-    canvas.addEventListener("pointerdown", () => { if (etat !== "jeu") nouvellePartie(); });
+    canvas.addEventListener("pointerdown", () => { relancer(); });
 
     // Taille réelle de l'écran visible (la barre d'adresse du téléphone en retire une partie)
     function ajusterTaille() {
@@ -320,12 +369,124 @@
       if (volume) volume.gain.value = sonActif ? 0.5 : 0;
     }
     btnSon.addEventListener("pointerdown", (e) => { e.preventDefault(); basculerSon(); });
-    document.addEventListener("keydown", (e) => { if (e.code === "KeyM") basculerSon(); });
+    document.addEventListener("keydown", (e) => { if (e.code === "KeyM" && e.target.tagName !== "INPUT") basculerSon(); });
     // Pas de son quand l'onglet est caché
     document.addEventListener("visibilitychange", () => {
       if (!audio) return;
       if (document.hidden) audio.suspend(); else audio.resume();
     });
+
+    // ---------- Classement et meilleur score ----------
+    let tempsFin = 0, etatAffiche = "titre", scoreFinal = 0, scoreEnvoye = false;
+    const panneauFin = document.getElementById("fin");
+    const champPseudo = document.getElementById("pseudo");
+    const btnEnvoyer = document.getElementById("btnEnvoyer");
+    const messageFin = document.getElementById("finMessage");
+    const listeClassement = document.getElementById("classement");
+
+    // Connexion à la base en ligne, seulement si elle est configurée et si la bibliothèque est chargée
+    let db = null;
+    try {
+      if (typeof firebase !== "undefined" && FIREBASE_CONFIG.projectId !== "A_REMPLACER") {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.firestore();
+      }
+    } catch (e) { db = null; }
+
+    // Mémoire du navigateur (meilleur score et pseudo), avec protection en cas d'erreur
+    function lire(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
+    function ecrire(cle, valeur) { try { localStorage.setItem(cle, valeur); } catch (e) { /* tant pis */ } }
+
+    function scoreActuel() { return points + Math.floor(distance / 10); }
+
+    // Relance une partie, mais pas dans la seconde qui suit la fin
+    function relancer() {
+      if (etat === "jeu") return;
+      if (etat !== "titre" && performance.now() - tempsFin < 800) return;
+      nouvellePartie();
+    }
+
+    // Appelée à chaque image : détecte le début et la fin d'une partie
+    function surveillerEtat() {
+      if (etat === etatAffiche) return;
+      etatAffiche = etat;
+      if (etat === "perdu" || etat === "gagne") {
+        tempsFin = performance.now();
+        finDePartie();
+      } else {
+        panneauFin.hidden = true;
+      }
+    }
+
+    function finDePartie() {
+      scoreFinal = scoreActuel();
+      scoreEnvoye = false;
+      document.getElementById("finTitre").textContent = etat === "gagne" ? "Mission accomplie !" : "Fin de mission";
+      document.getElementById("finScore").textContent = "Score : " + scoreFinal;
+      const ancien = parseInt(lire("astroBuggyMeilleur") || "0", 10) || 0;
+      const record = scoreFinal > ancien;
+      if (record) ecrire("astroBuggyMeilleur", String(scoreFinal));
+      document.getElementById("finRecord").textContent = record
+        ? "Nouveau record sur cet appareil !"
+        : "Meilleur score sur cet appareil : " + ancien;
+      document.getElementById("saisie").hidden = !db;
+      document.getElementById("blocClassement").hidden = !db;
+      champPseudo.value = lire("astroBuggyPseudo") || "";
+      btnEnvoyer.disabled = false;
+      messageFin.textContent = "";
+      listeClassement.textContent = "";
+      panneauFin.hidden = false;
+      chargerClassement();
+    }
+
+    // Affiche les 10 meilleurs scores de la base
+    async function chargerClassement() {
+      if (!db) return;
+      try {
+        const resultat = await db.collection("scores").orderBy("score", "desc").limit(10).get();
+        listeClassement.textContent = "";
+        resultat.forEach((doc) => {
+          const d = doc.data();
+          const li = document.createElement("li");
+          li.textContent = d.pseudo + " : " + d.score;   // textContent : le texte des joueurs n'est jamais interprété comme du code
+          listeClassement.appendChild(li);
+        });
+        if (resultat.empty) {
+          const li = document.createElement("li");
+          li.textContent = "Aucun score pour l'instant";
+          listeClassement.appendChild(li);
+        }
+      } catch (e) {
+        listeClassement.textContent = "Classement indisponible pour le moment.";
+      }
+    }
+
+    // Envoie le score dans la base
+    async function envoyerScore() {
+      if (scoreEnvoye || !db) return;
+      const pseudo = champPseudo.value.replace(/\s+/g, " ").trim().slice(0, 12);
+      if (!pseudo) { messageFin.textContent = "Choisis un pseudo (12 caractères maximum)."; return; }
+      ecrire("astroBuggyPseudo", pseudo);
+      btnEnvoyer.disabled = true;
+      messageFin.textContent = "Envoi en cours...";
+      try {
+        await db.collection("scores").add({
+          pseudo: pseudo,
+          score: scoreFinal,
+          date: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        scoreEnvoye = true;
+        messageFin.textContent = "Score enregistré !";
+        chargerClassement();
+      } catch (e) {
+        btnEnvoyer.disabled = false;
+        messageFin.textContent = "Envoi impossible pour le moment, réessaie plus tard.";
+      }
+    }
+
+    btnEnvoyer.addEventListener("click", envoyerScore);
+    champPseudo.addEventListener("keydown", (e) => { if (e.key === "Enter") envoyerScore(); });
+    document.getElementById("btnRejouer").addEventListener("click", () => nouvellePartie());
 
     // ---------- 5. Actions du jeu ----------
     function tirer() {
@@ -643,6 +804,7 @@
         mettreAJour();
         cumul -= 1000 / 60;
       }
+      surveillerEtat();
       dessiner();
       requestAnimationFrame(boucle);
     }

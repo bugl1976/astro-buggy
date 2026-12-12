@@ -61,6 +61,48 @@ Au début du script, tu peux modifier ces valeurs pour changer la difficulté :
 | `FORCE_SAUT` | 11.2 | Hauteur du saut |
 | `GRAVITE` | 0.55 | Vitesse de retombée |
 
+## Classement en ligne (Firebase)
+
+Le classement est stocké dans une base **Cloud Firestore** (offre gratuite Spark de Firebase). En fin de partie, le joueur saisit un pseudo (12 caractères maximum) et son score est envoyé ; les 10 meilleurs scores s'affichent. Le meilleur score est aussi gardé sur l'appareil.
+
+**Mise en place**
+
+1. Créer un projet sur console.firebase.google.com, puis une base Firestore en **production mode**.
+2. Dans l'onglet **Rules** de Firestore, publier ces règles :
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /scores/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['pseudo', 'score', 'date'])
+                    && request.resource.data.pseudo is string
+                    && request.resource.data.pseudo.size() >= 1
+                    && request.resource.data.pseudo.size() <= 12
+                    && request.resource.data.score is int
+                    && request.resource.data.score >= 0
+                    && request.resource.data.score <= 20000
+                    && request.resource.data.date == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
+```
+
+3. Enregistrer une application web dans le projet et copier le bloc `firebaseConfig` dans la constante `FIREBASE_CONFIG` au début du script de `index.html`.
+
+Le projet Firebase `astro-buggy` est déjà relié : sa configuration est renseignée dans `FIREBASE_CONFIG`. Si cette constante contenait de nouveau `A_REMPLACER`, le jeu fonctionnerait normalement, mais sans classement en ligne.
+
+Pour vérifier les scores enregistrés : console Firebase, **Firestore > Données**, collection `scores`.
+
+**À savoir**
+
+- Les valeurs de `firebaseConfig` sont faites pour être visibles dans le code d'un site : la protection vient des règles ci-dessus.
+- Les règles empêchent de modifier ou supprimer un score et limitent la forme des données, mais pas la triche : le code du jeu est visible par tous.
+- Ne demande jamais de vrai nom : seulement un pseudo.
+- Ne lie pas de compte de facturation au projet pour rester sur l'offre gratuite.
+
 ## Publier une mise à jour
 
 À chaque modification, dans le terminal de VS Code :
@@ -75,6 +117,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.7** : tableau des scores partagé en ligne avec Firebase (pseudo en fin de partie, top 10), meilleur score gardé sur l'appareil, panneau de fin de partie, projet Firebase `astro-buggy` relié.
 - **v0.6** : le jeu s'appelle désormais Astro Buggy (titre de la page, écran d'accueil et README).
 - **v0.5** : musique originale en boucle, bruitages (saut, tir, explosion), bouton et touche pour couper le son, difficulté progressive (vitesse, obstacles et vaisseaux qui augmentent doucement), vie bonus à chaque point de passage, parcours allongé jusqu'au point F.
 - **v0.4** : renommage du jeu en Moon Patrol.
@@ -84,7 +127,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Idées pour la suite
 
-- Ajouter un meilleur score enregistré sur l'appareil.
+- Afficher le classement dès l'écran d'accueil.
 - Ajouter des niveaux avec de nouveaux obstacles (mines, rochers qui roulent).
 - Ajouter des bonus (tir amélioré, bouclier).
 - Ajouter un bouton pause.
