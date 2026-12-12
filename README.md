@@ -121,6 +121,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.14** : effets visuels (explosions avec éclats, secousse de l'écran quand le buggy est touché, éclats au ramassage d'un bonus) et récapitulatif en fin de partie.
 - **v0.13** : nouveaux obstacles, mines au sol (pointes rouges) et rochers qui roulent (violets), qui apparaissent avec la difficulté.
 - **v0.12** : bonus (tir amélioré, bouclier, vie supplémentaire) et meilleurs scores affichés sur l'écran d'accueil.
 - **v0.11** : bouton pause (⏸, touches P ou Échap), pause automatique en quittant l'onglet, choix du niveau (facile, normal, difficile) sur l'écran d'accueil.
