@@ -122,6 +122,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.18** : bonus placés à la hauteur du buggy, plus faciles à attraper.
 - **v0.17** : parcours allongé jusqu'au point H, et vaisseau géant (boss) au point G à vaincre avec les tirs vers le haut.
 - **v0.16** : chaque buggy a maintenant sa propre forme (classique, rapide, costaud, bulle), en plus de sa couleur.
 - **v0.15** : choix du buggy (cyan, vert, rouge, jaune) sur l'écran d'accueil, mémorisé sur l'appareil.

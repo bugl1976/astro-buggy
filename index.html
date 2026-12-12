@@ -472,15 +472,15 @@
       prochainBonus--;
       if (prochainBonus <= 0) {
         const types = ["tir", "bouclier", "vie"];
-        const base = 110 + Math.random() * 90;
+        const base = 258 + Math.random() * 16;
         objetsBonus.push({ type: types[Math.floor(Math.random() * types.length)], x: W + 20, base: base, y: base, phase: Math.random() * 6, pris: false });
         prochainBonus = 900 + Math.random() * 600;
       }
       const zone = rectBuggy();
       for (const b of objetsBonus) {
         b.x -= vitesse * 0.6;
-        b.y = b.base + Math.sin((temps + b.phase * 10) / 15) * 10;
-        if (!b.pris && chevauche(zone, { x: b.x - 12, y: b.y - 12, l: 24, h: 24 })) {
+        b.y = b.base + Math.sin((temps + b.phase * 10) / 15) * 6;
+        if (!b.pris && chevauche(zone, { x: b.x - 16, y: b.y - 16, l: 32, h: 32 })) {
           b.pris = true;
           appliquerBonus(b.type);
         }
