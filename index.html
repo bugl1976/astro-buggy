@@ -592,6 +592,9 @@
     }
 
     function creerObstacle() {
+      const tirage = Math.random();
+      if (difficulte >= 0.25 && tirage < 0.2) { obstacles.push({ type: "mine", x: W + 20, l: 22, h: 18 }); return; }
+      if (difficulte >= 0.4 && tirage < 0.4) { obstacles.push({ type: "rocher", roule: true, x: W + 20, l: 26, h: 26 }); return; }
       if (Math.random() < 0.5) {
         obstacles.push({ type: "cratere", x: W + 20, l: 60 + difficulte * 25 + Math.random() * 15 });
       } else {
@@ -649,12 +652,13 @@
       // Déplacement et collisions des obstacles
       for (const o of obstacles) {
         o.x -= vitesse;
+        if (o.roule) o.x -= 1.5;
         if (invincible > 0) continue;
         if (o.type === "cratere" && buggy.y >= SOL) {
           const centre = buggy.x + buggy.l / 2;
           if (centre > o.x + 14 && centre < o.x + o.l - 14) perdreVie();
         }
-        if (o.type === "rocher" && chevauche(rectBuggy(), { x: o.x, y: SOL - o.h, l: o.l, h: o.h })) {
+        if ((o.type === "rocher" || o.type === "mine") && chevauche(rectBuggy(), { x: o.x, y: SOL - o.h, l: o.l, h: o.h })) {
           perdreVie();
         }
       }
@@ -667,7 +671,7 @@
       for (const b of balles) {
         if (b.type === "devant") {
           for (const o of obstacles) {
-            if (o.type === "rocher" && b.x > o.x && b.x < o.x + o.l && b.y > SOL - o.h) {
+            if ((o.type === "rocher" || o.type === "mine") && b.x > o.x && b.x < o.x + o.l && b.y > SOL - o.h) {
               o.x = -1000;           // le rocher est détruit
               if (tirTimer === 0) b.x = W + 100;         // la balle disparaît
               points += 50;
@@ -814,6 +818,7 @@
       ctx.fillStyle = "#9a8c98";
       for (const o of obstacles) {
         if (o.type !== "rocher") continue;
+        ctx.fillStyle = o.roule ? "#c77dff" : "#9a8c98";
         ctx.beginPath();
         ctx.moveTo(o.x, SOL);
         ctx.lineTo(o.x + o.l * 0.2, SOL - o.h);
@@ -823,6 +828,20 @@
         ctx.fill();
       }
 
+      // Mines : pointes rouges au sol
+      for (const o of obstacles) {
+        if (o.type !== "mine") continue;
+        ctx.fillStyle = "#ff595e";
+        for (let k = 0; k < 4; k++) {
+          const px = o.x + 4 + k * 5;
+          ctx.beginPath();
+          ctx.moveTo(px - 3, SOL);
+          ctx.lineTo(px, SOL - o.h);
+          ctx.lineTo(px + 3, SOL);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
       dessinerBuggy();
 
       // Bonus qui tombent
