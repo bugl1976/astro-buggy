@@ -293,8 +293,13 @@
 // Numéro de version, discret, sur l'écran d'accueil
 function dessinerVersion() {
   if (etat !== "titre") return;
+  // Étiquette en haut à gauche, sur fond sombre pour bien ressortir
+  ctx.font = "bold 18px Verdana";
   ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(244, 239, 255, 0.6)";
-  ctx.font = "12px Verdana";
-  ctx.fillText("v" + VERSION, 12, 20);
+  const texte = "Version " + VERSION;
+  const largeur = ctx.measureText(texte).width;
+  ctx.fillStyle = "rgba(13, 2, 33, 0.85)";
+  ctx.fillRect(10, 10, largeur + 16, 32);
+  ctx.fillStyle = "#ffd166";
+  ctx.fillText(texte, 18, 33);
 }
