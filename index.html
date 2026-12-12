@@ -112,6 +112,7 @@
       #btnSon { top: 8px; bottom: auto; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; font-size: 22px; }
       #btnPause { top: 8px; bottom: auto; left: auto; right: 12px; width: 48px; height: 48px; font-size: 22px; }
       #btnNiveau { top: 60px; bottom: auto; left: 50%; transform: translateX(-50%); width: auto; height: auto; padding: 10px 18px; font-size: 15px; border-radius: 8px; opacity: 0.85; }
+      #btnBuggy { top: 104px; bottom: auto; left: 50%; transform: translateX(-50%); width: auto; height: auto; padding: 10px 18px; font-size: 15px; border-radius: 8px; opacity: 0.85; }
       .clavier { display: none; }
     }
   </style>
@@ -120,6 +121,7 @@
   <canvas id="jeu" width="720" height="360"></canvas>
 
   <button id="btnNiveau" hidden>Niveau : normal</button>
+    <button id="btnBuggy" hidden>Buggy : cyan</button>
 
   <div id="boutons">
     <button id="btnSaut">Sauter</button>
@@ -491,6 +493,24 @@
       if (type === "vie") vies = Math.min(5, vies + 1);
     }
 
+    // ---------- Choix du buggy ----------
+    const BUGGIES = [
+      { nom: "cyan",  corps: "#4cc9f0", cabine: "#a8e6f7" },
+      { nom: "vert",  corps: "#70e000", cabine: "#b5f77a" },
+      { nom: "rouge", corps: "#e63946", cabine: "#ffb3b8" },
+      { nom: "jaune", corps: "#ffd166", cabine: "#fff1c1" }
+    ];
+    const btnBuggy = document.getElementById("btnBuggy");
+    // Le choix est mémorisé sur l'appareil
+    let buggyChoisi = parseInt(lire("astroBuggyChoix") || "0", 10) || 0;
+    if (buggyChoisi < 0 || buggyChoisi >= BUGGIES.length) buggyChoisi = 0;
+
+    function changerBuggy() {
+      buggyChoisi = (buggyChoisi + 1) % BUGGIES.length;
+      ecrire("astroBuggyChoix", String(buggyChoisi));
+      majBoutonsEcran();
+    }
+
     // ---------- Pause et niveaux de difficulté ----------
     const btnPause = document.getElementById("btnPause");
     const btnNiveau = document.getElementById("btnNiveau");
@@ -513,12 +533,15 @@
       if (e.target.tagName === "INPUT" || e.repeat) return;
       if (e.code === "KeyP" || e.code === "Escape") basculerPause();
       if (e.code === "KeyN" && etat === "titre") changerNiveau();
+      if (e.code === "KeyB" && etat === "titre") changerBuggy();
     });
 
     // Le niveau se choisit sur l'écran d'accueil, et les boutons ne s'affichent que là où ils servent
     function majBoutonsEcran() {
       btnNiveau.textContent = "Niveau : " + niveau;
       btnNiveau.hidden = etat !== "titre";
+      btnBuggy.hidden = etat !== "titre";
+      btnBuggy.textContent = "Buggy : " + BUGGIES[buggyChoisi].nom;
       btnPause.hidden = etat === "titre" || etat === "perdu" || etat === "gagne";
     }
     function changerNiveau() {
@@ -526,6 +549,7 @@
       majBoutonsEcran();
     }
     btnNiveau.addEventListener("pointerdown", (e) => { e.preventDefault(); changerNiveau(); });
+    btnBuggy.addEventListener("pointerdown", (e) => { e.preventDefault(); changerBuggy(); });
 
     // Relance une partie, mais pas dans la seconde qui suit la fin
     function relancer() {
@@ -791,13 +815,97 @@
       ctx.fill();
     }
 
+    // Dessine le buggy choisi. La zone de collision reste la même pour toutes les formes.
     function dessinerBuggy() {
+      if (invincible > 0 && Math.floor(invincible / 6) % 2 === 0) return;   // clignote
+      const forme = ["classique", "rapide", "costaud", "bulle"][buggyChoisi] || "classique";
+      if (forme === "rapide") dessinerRapide();
+      else if (forme === "costaud") dessinerCostaud();
+      else if (forme === "bulle") dessinerBulle();
+      else dessinerBuggyClassique();
+    }
+
+    // Une roue qui tourne (la ligne sombre bouge avec la distance parcourue)
+    function roue(cx, cy, r) {
+      ctx.fillStyle = "#e8e0f5";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      const a = distance / 6;
+      ctx.strokeStyle = "#1a0b2e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(a) * r * 0.7, cy - Math.sin(a) * r * 0.7);
+      ctx.lineTo(cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7);
+      ctx.stroke();
+    }
+
+    // Vert : carrosserie basse, cabine en pointe, aileron, grandes roues
+    function dessinerRapide() {
+      const x = buggy.x, y = buggy.y, c = BUGGIES[buggyChoisi];
+      ctx.fillStyle = c.corps;
+      ctx.fillRect(x, y - 18, buggy.l, 8);
+      ctx.fillStyle = c.cabine;
+      ctx.beginPath();
+      ctx.moveTo(x + 12, y - 18);
+      ctx.lineTo(x + 30, y - 28);
+      ctx.lineTo(x + buggy.l - 8, y - 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#e8e0f5";
+      ctx.fillRect(x - 2, y - 26, 4, 8);                 // aileron
+      ctx.fillRect(x + buggy.l - 2, y - 16, 10, 3);      // canon
+      roue(x + 12, y - 7, 8);
+      roue(x + buggy.l - 12, y - 7, 8);
+    }
+
+    // Rouge : carrosserie haute, dôme de cabine, quatre petites roues, double canon
+    function dessinerCostaud() {
+      const x = buggy.x, y = buggy.y, c = BUGGIES[buggyChoisi];
+      ctx.fillStyle = c.corps;
+      ctx.fillRect(x, y - 24, buggy.l, 16);
+      ctx.fillStyle = c.cabine;
+      ctx.beginPath();
+      ctx.arc(x + 26, y - 24, 10, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = "#e8e0f5";
+      ctx.fillRect(x + buggy.l - 2, y - 18, 10, 3);      // double canon
+      ctx.fillRect(x + buggy.l - 2, y - 12, 10, 3);
+      for (const rx of [x + 8, x + 18, x + 34, x + 44]) roue(rx, y - 5, 5);
+    }
+
+    // Jaune : carrosserie ronde, bulle de cockpit, antenne avec voyant
+    function dessinerBulle() {
+      const x = buggy.x, y = buggy.y, c = BUGGIES[buggyChoisi];
+      ctx.fillStyle = c.corps;
+      ctx.beginPath();
+      ctx.ellipse(x + 26, y - 16, 24, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c.cabine;
+      ctx.beginPath();
+      ctx.arc(x + 26, y - 18, 12, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = "#e8e0f5";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 26, y - 30);
+      ctx.lineTo(x + 26, y - 38);
+      ctx.stroke();
+      ctx.fillStyle = "#ff595e";
+      ctx.beginPath();
+      ctx.arc(x + 26, y - 38, 3, 0, Math.PI * 2);
+      ctx.fill();
+      roue(x + 10, y - 5, 6);
+      roue(x + buggy.l - 10, y - 5, 6);
+    }
+
+    function dessinerBuggyClassique() {
       if (invincible > 0 && Math.floor(invincible / 6) % 2 === 0) return;   // clignote
       const x = buggy.x, y = buggy.y;
       // Corps
-      ctx.fillStyle = "#4cc9f0";
+      ctx.fillStyle = BUGGIES[buggyChoisi].corps;
       ctx.fillRect(x, y - 22, buggy.l, 12);
-      ctx.fillStyle = "#a8e6f7";
+      ctx.fillStyle = BUGGIES[buggyChoisi].cabine;
       ctx.fillRect(x + 14, y - 30, 20, 9);
       // Canon
       ctx.fillStyle = "#e8e0f5";

@@ -29,6 +29,7 @@ Atteindre le point F en passant les points de passage A, B, C, D et E, avec 3 vi
 | Couper ou remettre le son | M | Bouton 🔊 |
 | Pause / reprendre | P ou Échap | Bouton ⏸ (en haut) |
 | Choisir le niveau (écran d'accueil) | N | Bouton « Niveau » |
+| Changer de buggy (écran d'accueil) | B | Bouton « Buggy » |
 | Commencer ou rejouer | Espace, X ou Entrée | Appui sur l'écran |
 
 Sur téléphone, le mode **paysage** est conseillé.
@@ -121,6 +122,8 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.16** : chaque buggy a maintenant sa propre forme (classique, rapide, costaud, bulle), en plus de sa couleur.
+- **v0.15** : choix du buggy (cyan, vert, rouge, jaune) sur l'écran d'accueil, mémorisé sur l'appareil.
 - **v0.14** : effets visuels (explosions avec éclats, secousse de l'écran quand le buggy est touché, éclats au ramassage d'un bonus) et récapitulatif en fin de partie.
 - **v0.13** : nouveaux obstacles, mines au sol (pointes rouges) et rochers qui roulent (violets), qui apparaissent avec la difficulté.
 - **v0.12** : bonus (tir amélioré, bouclier, vie supplémentaire) et meilleurs scores affichés sur l'écran d'accueil.
