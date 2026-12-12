@@ -10,14 +10,14 @@ Le code, les graphismes et la musique sont originaux. Le jeu s'inspire des jeux 
 
 ## But du jeu
 
-Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement ralentit pendant le combat, sans jamais s'arrêter.
+Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement ralentit pendant le combat, sans jamais s'arrêter. Il a trois phases : plus il est abîmé, plus il attaque vite et vise le buggy.
 
 - Saute par-dessus les **cratères**.
 - Tire devant toi pour détruire les **rochers** et les **mines** (pointes rouges au sol).
 - Les **rochers qui roulent** (violets) foncent vers toi : saute-les ou détruis-les.
 - Tire vers le haut pour abattre les **vaisseaux** et éviter leurs bombes.
 - Tu gagnes une vie bonus à chaque point de passage (5 vies au maximum).
-- Des bonus tombent du ciel, attrape-les en touchant le buggy : **T** (tir amélioré, la balle traverse les rochers), **B** (bouclier, encaisse un coup), **+** (vie supplémentaire).
+- Des bonus tombent du ciel, attrape-les en touchant le buggy : **T** (tir amélioré, la balle traverse les rochers), **B** (bouclier, encaisse un coup), **+** (vie supplémentaire), **$** (or, rare) : 1000 points.
 - Le jeu est facile au début, puis la vitesse et le nombre d'obstacles augmentent progressivement.
 
 ## Commandes
@@ -30,7 +30,6 @@ Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au po
 | Pause / reprendre | P ou Échap | Bouton ⏸ (en haut) |
 | Choisir le niveau (écran d'accueil) | N | Bouton « Niveau » |
 | Changer de buggy (écran d'accueil) | B | Bouton « Buggy » |
-| Partager le lien du jeu (écran d'accueil) | | Bouton « Partager » |
 | Commencer ou rejouer | Espace, X ou Entrée | Appui sur l'écran |
 
 Sur téléphone, le mode **paysage** est conseillé.
@@ -123,6 +122,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.21** : bonus or (1000 points, rare), vaisseau géant en trois phases, retrait du bouton Partager (le lien de la page suffit).
 - **v0.20** : compte à rebours de 3 secondes avant chaque partie, bouton Partager (menu du téléphone ou copie du lien), écran de fin plus détaillé, bouton pause plus grand.
 - **v0.19** : bonus remontés pour être attrapés en sautant ; pendant le combat contre le vaisseau géant, le défilement ralentit sans s'arrêter.
 - **v0.18** : bonus placés à la hauteur du buggy, plus faciles à attraper.

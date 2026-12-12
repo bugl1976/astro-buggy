@@ -127,7 +127,6 @@
   <div id="menuTitre" hidden>
       <button id="btnNiveau">Niveau : normal</button>
       <button id="btnBuggy">Buggy : cyan</button>
-      <button id="btnPartager">Partager</button>
     </div>
 
   <div id="boutons">
@@ -482,7 +481,7 @@
       if (prochainBonus <= 0) {
         const types = ["tir", "bouclier", "vie"];
         const base = 200 + Math.random() * 12;
-        objetsBonus.push({ type: types[Math.floor(Math.random() * types.length)], x: W + 20, base: base, y: base, phase: Math.random() * 6, pris: false });
+        objetsBonus.push({ type: Math.random() < 0.12 ? "or" : types[Math.floor(Math.random() * types.length)], x: W + 20, base: base, y: base, phase: Math.random() * 6, pris: false });
         prochainBonus = 900 + Math.random() * 600;
       }
       const zone = rectBuggy();
@@ -500,10 +499,11 @@
     function appliquerBonus(type) {
       bip(500, 1000, 0.2, "triangle", 0.15);
       bonusRamasses++;
-      etincelles(buggy.x + buggy.l / 2, buggy.y - 20, "#4cc9f0");
+      etincelles(buggy.x + buggy.l / 2, buggy.y - 20, type === "or" ? "#ffd60a" : "#4cc9f0");
       if (type === "tir") tirTimer = 480;          // environ 8 secondes
       if (type === "bouclier") bouclier = 600;     // environ 10 secondes, encaisse un coup
       if (type === "vie") vies = Math.min(5, vies + 1);
+      if (type === "or") points += 1000;
     }
 
     // ---------- Vaisseau géant (boss) ----------
@@ -511,22 +511,33 @@
 
     // Le vaisseau géant arrive au point G
     function lancerBoss() {
-      boss = { x: W + 60, y: 70, l: 72, h: 34, hp: 15, max: 15, tir: 120 };
+      boss = { x: W + 60, y: 70, l: 72, h: 34, hp: 15, max: 15, tir: 120, phase: 1 };
       messageBoss = 180;
     }
 
     function majBoss() {
       if (messageBoss > 0) messageBoss--;
       if (!boss) return;
-      // Il se place au-dessus du buggy et oscille doucement
-      const cible = buggy.x + buggy.l / 2 - boss.l / 2 + Math.sin(temps / 60) * 80;
-      boss.x += (cible - boss.x) * 0.05;
+      // Les phases : plus le boss est abîmé, plus il attaque vite
+      const phaseNow = boss.hp > 10 ? 1 : boss.hp > 5 ? 2 : 3;
+      if (phaseNow !== boss.phase) {
+        boss.phase = phaseNow;
+        messageBoss = 150;
+        etincelles(boss.x + boss.l / 2, boss.y + boss.h / 2, "#ffd166");
+      }
+      // Il se place au-dessus du buggy et oscille, de plus en plus vite
+      const vitesseSuivi = [0.05, 0.08, 0.12][boss.phase - 1];
+      const cible = buggy.x + buggy.l / 2 - boss.l / 2 + Math.sin(temps / (boss.phase === 3 ? 35 : 60)) * 80;
+      boss.x += (cible - boss.x) * vitesseSuivi;
       boss.y = 70 + Math.sin(temps / 40) * 12;
-      // Il lâche des bombes droit vers le bas
+      // Il lâche des bombes : droit vers le bas en phase 1, visées vers le buggy ensuite, deux à la fois en phase 3
       boss.tir--;
       if (boss.tir <= 0) {
-        bombes.push({ x: boss.x + boss.l / 2, y: boss.y + boss.h, dx: 0 });
-        boss.tir = 90 + Math.random() * 50;
+        const intervalle = [115, 75, 50][boss.phase - 1];
+        boss.tir = intervalle * (0.7 + Math.random() * 0.6);
+        const bx = boss.x + boss.l / 2, by = boss.y + boss.h;
+        if (boss.phase === 3) { tirerBombe(bx, by, -0.8); tirerBombe(bx, by, 0.8); }
+        else tirerBombe(bx, by, 0);
       }
       // Les tirs vers le haut le touchent
       for (const b of balles) {
@@ -539,6 +550,14 @@
           break;
         }
       }
+    }
+
+    // Lâche une bombe ; en phase 2 et 3, elle est visée vers le buggy
+    function tirerBombe(bx, by, decalage) {
+      const vitesseChute = 2.5 + difficulte * 1.2;
+      const frames = (SOL - by) / vitesseChute;
+      const visee = boss.phase >= 2 ? (buggy.x + buggy.l / 2 - bx) / frames : 0;
+      bombes.push({ x: bx, y: by, dx: visee + decalage });
     }
 
     function tuerBoss() {
@@ -554,7 +573,7 @@
     function dessinerBoss() {
       if (boss) {
         const x = boss.x, y = boss.y, l = boss.l, h = boss.h;
-        ctx.fillStyle = "#7b2cbf";
+        ctx.fillStyle = boss.phase === 3 ? "#9d0208" : "#7b2cbf";
         ctx.beginPath();
         ctx.ellipse(x + l / 2, y + h / 2, l / 2, h / 2, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -578,14 +597,13 @@
         ctx.textAlign = "center";
         ctx.fillStyle = "#ff595e";
         ctx.font = "bold 22px Verdana";
-        ctx.fillText("Vaisseau géant !", W / 2, 130);
+        ctx.fillText(boss && boss.phase > 1 ? "Phase " + boss.phase + " !" : "Vaisseau géant !", W / 2, 130);
       }
     }
 
     // ---------- Compte à rebours, partage, menu ----------
     let compte = 0, bonusRamasses = 0;
     const menuTitre = document.getElementById("menuTitre");
-    const btnPartager = document.getElementById("btnPartager");
 
     // Affiche 3, 2, 1 avant chaque partie
     function dessinerCompte() {
@@ -597,20 +615,6 @@
       }
     }
 
-    // Partage : menu du téléphone si disponible, sinon copie du lien
-    btnPartager.addEventListener("pointerdown", async (e) => {
-      e.preventDefault();
-      const adresse = location.href;
-      try {
-        if (navigator.share) {
-          await navigator.share({ title: "Astro Buggy", text: "Essaie Astro Buggy !", url: adresse });
-          return;
-        }
-        await navigator.clipboard.writeText(adresse);
-        btnPartager.textContent = "Lien copié !";
-        setTimeout(() => { btnPartager.textContent = "Partager"; }, 2000);
-      } catch (err) { /* partage annulé ou non disponible */ }
-    });
 
     // ---------- Choix du buggy ----------
     const BUGGIES = [
@@ -1133,11 +1137,11 @@
       for (const b of objetsBonus) {
         ctx.beginPath();
         ctx.arc(b.x, b.y, 12, 0, Math.PI * 2);
-        ctx.fillStyle = b.type === "tir" ? "#ffd166" : b.type === "bouclier" ? "#4cc9f0" : "#e63946";
+        ctx.fillStyle = b.type === "or" ? "#ffd60a" : b.type === "tir" ? "#ffd166" : b.type === "bouclier" ? "#4cc9f0" : "#e63946";
         ctx.fill();
         ctx.fillStyle = "#0d0221";
         ctx.font = "bold 14px Verdana";
-        ctx.fillText(b.type === "tir" ? "T" : b.type === "bouclier" ? "B" : "+", b.x, b.y + 5);
+        ctx.fillText(b.type === "or" ? "$" : b.type === "tir" ? "T" : b.type === "bouclier" ? "B" : "+", b.x, b.y + 5);
       }
       // Bouclier autour du buggy
       if (bouclier > 0) {
