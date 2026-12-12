@@ -30,6 +30,7 @@ Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au po
 | Pause / reprendre | P ou Échap | Bouton ⏸ (en haut) |
 | Choisir le niveau (écran d'accueil) | N | Bouton « Niveau » |
 | Changer de buggy (écran d'accueil) | B | Bouton « Buggy » |
+| Partager le lien du jeu (écran d'accueil) | | Bouton « Partager » |
 | Commencer ou rejouer | Espace, X ou Entrée | Appui sur l'écran |
 
 Sur téléphone, le mode **paysage** est conseillé.
@@ -122,6 +123,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.20** : compte à rebours de 3 secondes avant chaque partie, bouton Partager (menu du téléphone ou copie du lien), écran de fin plus détaillé, bouton pause plus grand.
 - **v0.19** : bonus remontés pour être attrapés en sautant ; pendant le combat contre le vaisseau géant, le défilement ralentit sans s'arrêter.
 - **v0.18** : bonus placés à la hauteur du buggy, plus faciles à attraper.
 - **v0.17** : parcours allongé jusqu'au point H, et vaisseau géant (boss) au point G à vaincre avec les tirs vers le haut.
