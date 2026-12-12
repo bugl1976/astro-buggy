@@ -170,7 +170,7 @@
     const VITESSE_DEPART = 3;           // vitesse au début (lente)
     const VITESSE_FIN = 5.5;            // vitesse à la fin (elle monte doucement)
     const DISTANCE_POINT = 4000;        // distance entre deux points de passage
-    const POINT_FINAL = 5;              // 5 = on gagne en atteignant le point F
+    const POINT_FINAL = 7;              // 7 = on gagne au point H, après avoir vaincu le vaisseau géant du point G
     const FORCE_SAUT = 11.2;
     const GRAVITE = 0.55;
 
@@ -222,6 +222,9 @@
       prochainBonus = 700;
       particules = [];
       detruits = { rochers: 0, vaisseaux: 0 };
+      boss = null;
+      bossFait = false;
+      messageBoss = 0;
       buggy.y = SOL;
       buggy.vy = 0;
       etat = "jeu";
@@ -493,6 +496,82 @@
       if (type === "vie") vies = Math.min(5, vies + 1);
     }
 
+    // ---------- Vaisseau géant (boss) ----------
+    let boss = null, bossFait = false, messageBoss = 0;
+
+    // Le vaisseau géant arrive au point G
+    function lancerBoss() {
+      boss = { x: W + 60, y: 70, l: 72, h: 34, hp: 15, max: 15, tir: 120 };
+      messageBoss = 180;
+    }
+
+    function majBoss() {
+      if (messageBoss > 0) messageBoss--;
+      if (!boss) return;
+      // Il se place au-dessus du buggy et oscille doucement
+      const cible = buggy.x + buggy.l / 2 - boss.l / 2 + Math.sin(temps / 60) * 80;
+      boss.x += (cible - boss.x) * 0.05;
+      boss.y = 70 + Math.sin(temps / 40) * 12;
+      // Il lâche des bombes droit vers le bas
+      boss.tir--;
+      if (boss.tir <= 0) {
+        bombes.push({ x: boss.x + boss.l / 2, y: boss.y + boss.h, dx: 0 });
+        boss.tir = 90 + Math.random() * 50;
+      }
+      // Les tirs vers le haut le touchent
+      for (const b of balles) {
+        if (b.type === "haut" && b.y > boss.y && b.y < boss.y + boss.h && b.x > boss.x && b.x < boss.x + boss.l) {
+          b.y = -100;
+          boss.hp--;
+          points += 30;
+          etincelles(b.x, boss.y + boss.h, "#c77dff");
+          if (boss.hp <= 0) tuerBoss();
+          break;
+        }
+      }
+    }
+
+    function tuerBoss() {
+      for (let k = 0; k < 5; k++) explosion(boss.x + Math.random() * boss.l, boss.y + Math.random() * boss.h);
+      etincelles(boss.x + boss.l / 2, boss.y + boss.h / 2, "#ffd166");
+      points += 1000;
+      detruits.vaisseaux++;
+      bombes = [];
+      boss = null;
+      bossFait = true;
+    }
+
+    function dessinerBoss() {
+      if (boss) {
+        const x = boss.x, y = boss.y, l = boss.l, h = boss.h;
+        ctx.fillStyle = "#7b2cbf";
+        ctx.beginPath();
+        ctx.ellipse(x + l / 2, y + h / 2, l / 2, h / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#c77dff";
+        ctx.beginPath();
+        ctx.arc(x + l / 2, y + h / 2 - 4, 14, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = "#ffd166";
+        for (let k = 0; k < 4; k++) {
+          ctx.beginPath();
+          ctx.arc(x + 14 + k * 15, y + h - 6, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Barre de vie
+        ctx.fillStyle = "#2d1b4e";
+        ctx.fillRect(x, y - 12, l, 6);
+        ctx.fillStyle = "#ff595e";
+        ctx.fillRect(x, y - 12, l * boss.hp / boss.max, 6);
+      }
+      if (messageBoss > 0) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ff595e";
+        ctx.font = "bold 22px Verdana";
+        ctx.fillText("Vaisseau géant !", W / 2, 130);
+      }
+    }
+
     // ---------- Choix du buggy ----------
     const BUGGIES = [
       { nom: "cyan",  corps: "#4cc9f0", cabine: "#a8e6f7" },
@@ -691,6 +770,7 @@
       temps++;
       difficulte = Math.min(1, distance / (DISTANCE_POINT * POINT_FINAL));   // de 0 (début) à 1 (fin)
       vitesse = (VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * difficulte) * NIVEAUX[niveau].vitesse;
+      if (boss) vitesse = Math.max(0, Math.min(vitesse, POINT_FINAL * DISTANCE_POINT - 1 - distance));
       distance += vitesse;
       if (invincible > 0) invincible--;
       if (cooldownTir > 0) cooldownTir--;
@@ -787,6 +867,7 @@
       // Explosions
       majBonus();
       majParticules();
+      majBoss();
       for (const e of explosions) e.age++;
       explosions = explosions.filter((e) => e.age < 20);
 
@@ -796,7 +877,8 @@
         messageTemps = 120;
         points += 200;
         if (vies < 5) vies++;      // une vie bonus à chaque point de passage
-        if (section >= POINT_FINAL) etat = "gagne";
+        if (section === POINT_FINAL - 1 && !bossFait && !boss) lancerBoss();
+        if (section >= POINT_FINAL && !boss) etat = "gagne";
       }
     }
 
@@ -977,6 +1059,7 @@
         ctx.fill();
       }
 
+      dessinerBoss();
       // Mines : pointes rouges au sol
       for (const o of obstacles) {
         if (o.type !== "mine") continue;

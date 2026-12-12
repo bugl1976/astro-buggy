@@ -10,7 +10,7 @@ Le code, les graphismes et la musique sont originaux. Le jeu s'inspire des jeux 
 
 ## But du jeu
 
-Atteindre le point F en passant les points de passage A, B, C, D et E, avec 3 vies.
+Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement s'arrête pendant le combat.
 
 - Saute par-dessus les **cratères**.
 - Tire devant toi pour détruire les **rochers** et les **mines** (pointes rouges au sol).
@@ -62,7 +62,7 @@ Au début du script, tu peux modifier ces valeurs pour changer la difficulté :
 | `VITESSE_DEPART` | 3 | Vitesse de défilement au début |
 | `VITESSE_FIN` | 5.5 | Vitesse atteinte à la fin du parcours |
 | `DISTANCE_POINT` | 4000 | Distance entre deux points de passage |
-| `POINT_FINAL` | 5 | Nombre de points de passage à franchir (5 = on gagne au point F) |
+| `POINT_FINAL` | 7 | Nombre de points de passage à franchir (7 = on gagne au point H) |
 | `FORCE_SAUT` | 11.2 | Hauteur du saut |
 | `GRAVITE` | 0.55 | Vitesse de retombée |
 
@@ -122,6 +122,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.17** : parcours allongé jusqu'au point H, et vaisseau géant (boss) au point G à vaincre avec les tirs vers le haut.
 - **v0.16** : chaque buggy a maintenant sa propre forme (classique, rapide, costaud, bulle), en plus de sa couleur.
 - **v0.15** : choix du buggy (cyan, vert, rouge, jaune) sur l'écran d'accueil, mémorisé sur l'appareil.
 - **v0.14** : effets visuels (explosions avec éclats, secousse de l'écran quand le buggy est touché, éclats au ramassage d'un bonus) et récapitulatif en fin de partie.
