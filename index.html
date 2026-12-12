@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Moon Patrol</title>
   <style>
     body {
@@ -45,29 +48,38 @@
       #astuce { display: block; }
     }
 
-    /* Téléphone en paysage : le jeu prend tout l'écran, les boutons passent par-dessus */
+    /* Téléphone en paysage : le jeu prend tout l'écran visible.
+       --w et --h sont mesurés par le script (taille réelle, barre d'adresse comprise). */
     @media (orientation: landscape) and (max-height: 520px) {
-      body { display: block; min-height: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+      html, body { margin: 0; overflow: hidden; }
+      body { display: block; min-height: 0; height: var(--h, 100vh); }
       canvas {
         display: block;
         margin: 0 auto;
-        width: min(100vw, 200vh);
-        width: min(100vw, 200dvh);
-        height: min(50vw, 100vh);
-        height: min(50vw, 100dvh);
+        width: min(var(--w, 100vw), calc(var(--h, 100vh) * 2));
+        height: min(calc(var(--w, 100vw) / 2), var(--h, 100vh));
         border: none;
         border-radius: 0;
       }
+      /* Boutons sur les côtés de l'écran, au niveau des pouces */
       #boutons {
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        justify-content: space-between;
-        padding: 0 max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        inset: 0;
         pointer-events: none;      /* seuls les boutons réagissent au doigt */
       }
-      button { pointer-events: auto; opacity: 0.55; padding: 22px 38px; }
+      button {
+        position: absolute;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        width: 96px;
+        height: 96px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 15px;
+        opacity: 0.6;
+        pointer-events: auto;
+      }
+      #btnSaut { left: max(18px, env(safe-area-inset-left)); }
+      #btnTir { right: max(18px, env(safe-area-inset-right)); }
       .clavier { display: none; }
     }
   </style>
@@ -158,6 +170,29 @@
     btnTir.addEventListener("pointerup", () => { toucheTir = false; });
     btnTir.addEventListener("pointerleave", () => { toucheTir = false; });
     canvas.addEventListener("pointerdown", () => { if (etat !== "jeu") nouvellePartie(); });
+
+    // Taille réelle de l'écran visible (la barre d'adresse du téléphone en retire une partie)
+    function ajusterTaille() {
+      const r = document.documentElement.style;
+      r.setProperty("--w", window.innerWidth + "px");
+      r.setProperty("--h", window.innerHeight + "px");
+    }
+    window.addEventListener("resize", ajusterTaille);
+    window.addEventListener("orientationchange", ajusterTaille);
+    ajusterTaille();
+
+    // Sur téléphone, le premier appui demande le plein écran (ce qui masque la barre d'adresse)
+    let pleinEcranTente = false;
+    document.addEventListener("pointerup", () => {
+      if (pleinEcranTente || !window.matchMedia("(pointer: coarse)").matches) return;
+      pleinEcranTente = true;
+      const racine = document.documentElement;
+      if (racine.requestFullscreen) {
+        racine.requestFullscreen().then(() => {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+        }).catch(() => {});
+      }
+    });
 
     // ---------- 5. Actions du jeu ----------
     function tirer() {
