@@ -25,6 +25,8 @@ Atteindre le point F en passant les points de passage A, B, C, D et E, avec 3 vi
 | Sauter | Espace ou ↑ | Bouton **Sauter** (à gauche) |
 | Tirer (devant et en l'air) | X ou Entrée | Bouton **Tirer** (à droite) |
 | Couper ou remettre le son | M | Bouton 🔊 |
+| Pause / reprendre | P ou Échap | Bouton ⏸ (en haut) |
+| Choisir le niveau (écran d'accueil) | N | Bouton « Niveau » |
 | Commencer ou rejouer | Espace, X ou Entrée | Appui sur l'écran |
 
 Sur téléphone, le mode **paysage** est conseillé.
@@ -53,7 +55,7 @@ Au début du script, tu peux modifier ces valeurs pour changer la difficulté :
 
 | Réglage | Valeur actuelle | Rôle |
 |---|---|---|
-| `VIES_DEPART` | 3 | Nombre de vies au départ |
+| `NIVEAUX` | facile, normal, difficile | Vitesse, écart entre obstacles, vies et bombes de chaque niveau |
 | `VITESSE_DEPART` | 3 | Vitesse de défilement au début |
 | `VITESSE_FIN` | 5.5 | Vitesse atteinte à la fin du parcours |
 | `DISTANCE_POINT` | 4000 | Distance entre deux points de passage |
@@ -117,6 +119,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.11** : bouton pause (⏸, touches P ou Échap), pause automatique en quittant l'onglet, choix du niveau (facile, normal, difficile) sur l'écran d'accueil.
 - **v0.10** : retrait du bouton plein écran (le message du navigateur masquait le début de la partie) et premier obstacle plus tardif.
 - **v0.9** : le plein écran se déclenche avec un bouton ⛶ sur l'écran d'accueil au lieu d'un déclenchement automatique, pour que le message du navigateur ne cache plus le jeu au départ.
 - **v0.8** : la musique démarre dès la première partie sur téléphone, plus de message « Point A » au départ, appui long désactivé sur les boutons et le jeu.
@@ -133,5 +136,4 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 - Afficher le classement dès l'écran d'accueil.
 - Ajouter des niveaux avec de nouveaux obstacles (mines, rochers qui roulent).
 - Ajouter des bonus (tir amélioré, bouclier).
-- Ajouter un bouton pause.
-- Régler la difficulté et le volume selon les retours des joueurs.
+- Régler le volume selon les retours des joueurs.
