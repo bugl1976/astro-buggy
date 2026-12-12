@@ -213,6 +213,10 @@
       cooldownTir = 0;
       invincible = 0;
       messageTemps = 0;
+      objetsBonus = [];
+      tirTimer = 0;
+      bouclier = 0;
+      prochainBonus = 700;
       buggy.y = SOL;
       buggy.vy = 0;
       etat = "jeu";
@@ -417,6 +421,39 @@
 
     function scoreActuel() { return points + Math.floor(distance / 10); }
 
+    // ---------- Bonus ----------
+    let objetsBonus = [], tirTimer = 0, bouclier = 0, prochainBonus = 700, meilleurs = [];
+
+    // Fait avancer les bonus, gère leur durée et les ramasse
+    function majBonus() {
+      if (tirTimer > 0) tirTimer--;
+      if (bouclier > 0) bouclier--;
+      prochainBonus--;
+      if (prochainBonus <= 0) {
+        const types = ["tir", "bouclier", "vie"];
+        const base = 110 + Math.random() * 90;
+        objetsBonus.push({ type: types[Math.floor(Math.random() * types.length)], x: W + 20, base: base, y: base, phase: Math.random() * 6, pris: false });
+        prochainBonus = 900 + Math.random() * 600;
+      }
+      const zone = rectBuggy();
+      for (const b of objetsBonus) {
+        b.x -= vitesse * 0.6;
+        b.y = b.base + Math.sin((temps + b.phase * 10) / 15) * 10;
+        if (!b.pris && chevauche(zone, { x: b.x - 12, y: b.y - 12, l: 24, h: 24 })) {
+          b.pris = true;
+          appliquerBonus(b.type);
+        }
+      }
+      objetsBonus = objetsBonus.filter((b) => !b.pris && b.x > -30);
+    }
+
+    function appliquerBonus(type) {
+      bip(500, 1000, 0.2, "triangle", 0.15);
+      if (type === "tir") tirTimer = 480;          // environ 8 secondes
+      if (type === "bouclier") bouclier = 600;     // environ 10 secondes, encaisse un coup
+      if (type === "vie") vies = Math.min(5, vies + 1);
+    }
+
     // ---------- Pause et niveaux de difficulté ----------
     const btnPause = document.getElementById("btnPause");
     const btnNiveau = document.getElementById("btnNiveau");
@@ -500,6 +537,7 @@
       if (!db) return;
       try {
         const resultat = await db.collection("scores").orderBy("score", "desc").limit(10).get();
+        meilleurs = resultat.docs.slice(0, 5).map((d) => d.data());
         listeClassement.textContent = "";
         resultat.forEach((doc) => {
           const d = doc.data();
@@ -564,6 +602,7 @@
     function explosion(x, y) { explosions.push({ x, y, age: 0 }); bip(220, 40, 0.3, "sawtooth", 0.15); }
 
     function perdreVie() {
+      if (bouclier > 0) { bouclier = 0; vies++; }   // le bouclier annule la perte de vie
       vies--;
       explosion(buggy.x + buggy.l / 2, buggy.y - 15);
       // On dégage la zone devant le buggy pour qu'il puisse repartir
@@ -630,7 +669,7 @@
           for (const o of obstacles) {
             if (o.type === "rocher" && b.x > o.x && b.x < o.x + o.l && b.y > SOL - o.h) {
               o.x = -1000;           // le rocher est détruit
-              b.x = W + 100;         // la balle disparaît
+              if (tirTimer === 0) b.x = W + 100;         // la balle disparaît
               points += 50;
               explosion(o.x + 1000 + o.l / 2, SOL - 10);
             }
@@ -678,6 +717,7 @@
       bombes = bombes.filter((b) => !b.mort && b.x > -20);
 
       // Explosions
+      majBonus();
       for (const e of explosions) e.age++;
       explosions = explosions.filter((e) => e.age < 20);
 
@@ -785,6 +825,25 @@
 
       dessinerBuggy();
 
+      // Bonus qui tombent
+      ctx.textAlign = "center";
+      for (const b of objetsBonus) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = b.type === "tir" ? "#ffd166" : b.type === "bouclier" ? "#4cc9f0" : "#e63946";
+        ctx.fill();
+        ctx.fillStyle = "#0d0221";
+        ctx.font = "bold 14px Verdana";
+        ctx.fillText(b.type === "tir" ? "T" : b.type === "bouclier" ? "B" : "+", b.x, b.y + 5);
+      }
+      // Bouclier autour du buggy
+      if (bouclier > 0) {
+        ctx.strokeStyle = "#4cc9f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(buggy.x + buggy.l / 2, buggy.y - 18, 34, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       // Balles
       ctx.fillStyle = "#ffd166";
       for (const b of balles) ctx.fillRect(b.x, b.y, b.type === "devant" ? 8 : 3, b.type === "devant" ? 3 : 8);
@@ -820,6 +879,8 @@
       ctx.textAlign = "left";
       ctx.fillText("Score : " + (points + Math.floor(distance / 10)), 14, 26);
       ctx.fillText("Vies : " + (vies > 0 ? vies : 0), 14, 48);
+      if (tirTimer > 0) ctx.fillText("Tir amélioré", 14, 70);
+      if (bouclier > 0) ctx.fillText("Bouclier", 14, 92);
       ctx.textAlign = "right";
       ctx.fillText("Point " + String.fromCharCode(65 + section) + " → " + String.fromCharCode(65 + POINT_FINAL), W - 14, 26);
       const avance = Math.min(1, (distance - section * DISTANCE_POINT) / DISTANCE_POINT);
@@ -846,6 +907,12 @@
         if (etat !== "titre") ctx.fillText("Score : " + (points + Math.floor(distance / 10)), W / 2, H / 2 + 6);
         ctx.fillText(etat === "titre" ? "Saute les cratères, détruis les rochers et les vaisseaux." : "", W / 2, H / 2 + 6);
         ctx.fillText(etat === "pause" ? "Espace ou P pour reprendre" : "Espace, touche ou appui pour " + (etat === "titre" ? "commencer" : "rejouer"), W / 2, H / 2 + 44);
+      if (etat === "titre" && meilleurs.length) {
+        ctx.font = "bold 15px Verdana";
+        ctx.fillText("Meilleurs scores", W / 2, 250);
+        ctx.font = "15px Verdana";
+        meilleurs.forEach((m, i) => ctx.fillText((i + 1) + ". " + m.pseudo + " : " + m.score, W / 2, 270 + i * 18));
+      }
       }
     }
 
@@ -869,6 +936,7 @@
     nouvellePartie();
     etat = "titre";
     majBoutonsEcran();
+    chargerClassement();
     requestAnimationFrame(boucle);
   </script>
 </body>

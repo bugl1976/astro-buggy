@@ -16,6 +16,7 @@ Atteindre le point F en passant les points de passage A, B, C, D et E, avec 3 vi
 - Tire devant toi pour détruire les **rochers**.
 - Tire vers le haut pour abattre les **vaisseaux** et éviter leurs bombes.
 - Tu gagnes une vie bonus à chaque point de passage (5 vies au maximum).
+- Des bonus tombent du ciel, attrape-les en touchant le buggy : **T** (tir amélioré, la balle traverse les rochers), **B** (bouclier, encaisse un coup), **+** (vie supplémentaire).
 - Le jeu est facile au début, puis la vitesse et le nombre d'obstacles augmentent progressivement.
 
 ## Commandes
@@ -119,6 +120,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.12** : bonus (tir amélioré, bouclier, vie supplémentaire) et meilleurs scores affichés sur l'écran d'accueil.
 - **v0.11** : bouton pause (⏸, touches P ou Échap), pause automatique en quittant l'onglet, choix du niveau (facile, normal, difficile) sur l'écran d'accueil.
 - **v0.10** : retrait du bouton plein écran (le message du navigateur masquait le début de la partie) et premier obstacle plus tardif.
 - **v0.9** : le plein écran se déclenche avec un bouton ⛶ sur l'écran d'accueil au lieu d'un déclenchement automatique, pour que le message du navigateur ne cache plus le jeu au départ.
@@ -133,7 +135,5 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Idées pour la suite
 
-- Afficher le classement dès l'écran d'accueil.
 - Ajouter des niveaux avec de nouveaux obstacles (mines, rochers qui roulent).
-- Ajouter des bonus (tir amélioré, bouclier).
 - Régler le volume selon les retours des joueurs.
