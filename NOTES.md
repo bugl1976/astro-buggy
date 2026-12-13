@@ -17,12 +17,12 @@ Ce fichier sert à reprendre le projet dans une nouvelle conversation avec une I
 - Le jeu n'a jamais été testé sur un vrai téléphone par l'IA : toujours demander les retours concrets de la personne (appareil, ce qui gêne, ce qui est trop facile ou trop dur).
 - Les modifications sont faites par remplacement ciblé dans les fichiers, avec vérification de la syntaxe JavaScript (`node --check`).
 
-## État actuel du jeu (version 0.27)
+## État actuel du jeu (version 0.33)
 
 - Titre « Astro Buggy », version affichée en haut à gauche de l'écran d'accueil.
 - Code découpé : `index.html`, `css/style.css`, et `js/` (fichiers numérotés dans l'ordre de chargement).
-- Parcours de A à H. Au point G, un vaisseau géant en trois phases doit être vaincu pour continuer.
-- Mission 2 : enchaînée automatiquement après la mission 1 (compte à rebours de 5 s). Décor rouge (palette `DECORS` dans `js/13-dessin.js`), cratères plus larges, essaims de vaisseaux, boss rouge plus coriace. Score, vies et niveau conservés. Variable `mission` dans `js/2-etat-commandes.js`.
+- Parcours de A à H, en trois missions. Au point G de chaque mission, un vaisseau géant en trois phases doit être vaincu pour continuer.
+- Mission 2 : enchaînée automatiquement après la mission 1 (compte à rebours de 5 s). Décor rouge (palette `DECORS` dans `js/13-dessin.js`), cratères plus larges, essaims de vaisseaux, boss rouge plus coriace. Mission 3 : décor bleu glacé, essaims plus fréquents, boss plus coriace. Score, vies et niveau conservés. Variable `mission` et constante `NB_MISSIONS` dans `js/2-etat-commandes.js`.
 - Niveaux de difficulté : facile, normal, difficile (réglés dans `NIVEAUX`).
 - Quatre buggies (couleur et forme), choix mémorisé sur l'appareil.
 - Bonus : tir amélioré (T), bouclier (B), vie (+), or (\$, 1000 points, rare).
@@ -36,11 +36,12 @@ Ce fichier sert à reprendre le projet dans une nouvelle conversation avec une I
 - Pas de bouton Partager : le lien de la page suffit.
 - Le nom du jeu vient du jeu d'origine Moon Patrol (Irem) pour l'inspiration, mais le code, les graphismes et la musique sont originaux. Ne pas reproduire la musique d'origine.
 - Le boss ralentit le défilement sans l'arrêter.
+- Un prototype Godot a été fait dans un dépôt séparé (`astro-buggy-godot`) pour tester le moteur. La version web reste le jeu principal. Les nouveaux jeux (casse-briques néon, etc.) se font dans leurs propres projets et leurs propres conversations.
 
 ## Prochaines étapes envisagées
 
 - Retours des testeurs (en attente au moment de l'écriture de ce fichier).
-- Missions 2 et 3 faites (v0.31). Le nombre de missions est dans `NB_MISSIONS` (`js/2-etat-commandes.js`) ; chaque mission a son décor dans `DECORS`.
+- Tester la mission 3 et son boss, puis équilibrer selon les retours.
 - Équilibrage selon les retours : difficulté, boss, fréquence des bonus.
 
 ## Points de vigilance techniques
