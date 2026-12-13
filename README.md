@@ -140,7 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
-- **v0.32** : bouton « Mission » sur l'écran d'accueil, pour lancer directement la mission 1, 2 ou 3 (pour tester).
+- **v0.33** : retrait du bouton « Mission » de test de l'écran d'accueil.
 - **v0.31** : mission 3 : décor bleu glacé, cratères plus larges, essaims plus fréquents et boss plus coriace (enchaînée après la mission 2).
 - **v0.30** : le bouclier protège pendant toute sa durée (environ 10 secondes), contre les trous, les rochers, les mines et les bombes.
 - **v0.29** : bouclier nettement visible (bulle bleue) avec un message quand il absorbe un coup ; tir amélioré avec des balles plus grosses et lumineuses ; temps restant affiché pour les deux bonus.
