@@ -3,6 +3,7 @@
 
     // Le vaisseau géant arrive au point G
     function lancerBoss() {
+      vies = Math.min(5, vies + 2);   // on reprend des forces avant le combat
       boss = { x: W + 60, y: 70, l: 72, h: 34, hp: NIVEAUX[niveau].bossVies, max: NIVEAUX[niveau].bossVies, tir: 120, phase: 1 };
       messageBoss = 180;
     }

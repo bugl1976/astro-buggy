@@ -140,6 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.25** : vaisseau géant encore moins coriace au niveau normal (6 points de vie) et au facile (5) ; le buggy gagne deux vies avant le combat (5 au maximum).
 - **v0.24** : vaisseau géant moins coriace au niveau normal (10 points de vie, bombes plus espacées) et plus facile au niveau facile ; le niveau difficile garde les réglages précédents.
 - **v0.23** : code réorganisé en plusieurs fichiers (css/ et js/), sans changement pour le joueur ; numéro de version affiché sur l'écran d'accueil.
 - **v0.22** : correction de l'affichage du score en fin de partie (le panneau ne coupe plus le haut).
