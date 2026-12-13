@@ -33,7 +33,7 @@ Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au po
 | Commencer ou rejouer | Espace, X ou Entrée | Appui sur l'écran |
 
 Sur téléphone, le mode **paysage** est conseillé.
-- **Android (Chrome)** : utilise le menu du navigateur, puis « Ajouter à l'écran d'accueil », et lance le jeu depuis l'icône créée.
+- **Android (Chrome)** : utilise le menu du navigateur (les trois points), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ». Lance ensuite le jeu depuis son icône : il s'ouvre sans barre d'adresse.
 - **iPhone (Safari)** : le plein écran n'est pas possible dans une page web. Utilise **Partager**, puis **Sur l'écran d'accueil**, et lance le jeu depuis l'icône créée.
 
 ## Lancer le jeu sur ton ordinateur
@@ -140,6 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.26** : le jeu peut être installé sur l'écran d'accueil du téléphone (fichier `manifest.json`), pour qu'il s'ouvre sans barre d'adresse.
 - **v0.25** : vaisseau géant encore moins coriace au niveau normal (6 points de vie) et au facile (5) ; le buggy gagne deux vies avant le combat (5 au maximum).
 - **v0.24** : vaisseau géant moins coriace au niveau normal (10 points de vie, bombes plus espacées) et plus facile au niveau facile ; le niveau difficile garde les réglages précédents.
 - **v0.23** : code réorganisé en plusieurs fichiers (css/ et js/), sans changement pour le joueur ; numéro de version affiché sur l'écran d'accueil.
