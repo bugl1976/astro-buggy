@@ -76,7 +76,7 @@ Au début du script, tu peux modifier ces valeurs pour changer la difficulté :
 
 | Réglage | Valeur actuelle | Rôle |
 |---|---|---|
-| `NIVEAUX` | facile, normal, difficile | Vitesse, écart entre obstacles, vies et bombes de chaque niveau |
+| `NIVEAUX` | facile, normal, difficile | Vitesse, écart entre obstacles, vies, bombes, et points de vie et cadence de tir du boss de chaque niveau |
 | `VITESSE_DEPART` | 3 | Vitesse de défilement au début |
 | `VITESSE_FIN` | 5.5 | Vitesse atteinte à la fin du parcours |
 | `DISTANCE_POINT` | 4000 | Distance entre deux points de passage |
@@ -140,6 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.24** : vaisseau géant moins coriace au niveau normal (10 points de vie, bombes plus espacées) et plus facile au niveau facile ; le niveau difficile garde les réglages précédents.
 - **v0.23** : code réorganisé en plusieurs fichiers (css/ et js/), sans changement pour le joueur ; numéro de version affiché sur l'écran d'accueil.
 - **v0.22** : correction de l'affichage du score en fin de partie (le panneau ne coupe plus le haut).
 - **v0.21** : bonus or (1000 points, rare), vaisseau géant en trois phases, retrait du bouton Partager (le lien de la page suffit).

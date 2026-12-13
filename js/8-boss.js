@@ -3,7 +3,7 @@
 
     // Le vaisseau géant arrive au point G
     function lancerBoss() {
-      boss = { x: W + 60, y: 70, l: 72, h: 34, hp: 15, max: 15, tir: 120, phase: 1 };
+      boss = { x: W + 60, y: 70, l: 72, h: 34, hp: NIVEAUX[niveau].bossVies, max: NIVEAUX[niveau].bossVies, tir: 120, phase: 1 };
       messageBoss = 180;
     }
 
@@ -11,7 +11,8 @@
       if (messageBoss > 0) messageBoss--;
       if (!boss) return;
       // Les phases : plus le boss est abîmé, plus il attaque vite
-      const phaseNow = boss.hp > 10 ? 1 : boss.hp > 5 ? 2 : 3;
+      const part = boss.hp / boss.max;
+      const phaseNow = part > 2 / 3 ? 1 : part > 1 / 3 ? 2 : 3;
       if (phaseNow !== boss.phase) {
         boss.phase = phaseNow;
         messageBoss = 150;
@@ -25,7 +26,7 @@
       // Il lâche des bombes : droit vers le bas en phase 1, visées vers le buggy ensuite, deux à la fois en phase 3
       boss.tir--;
       if (boss.tir <= 0) {
-        const intervalle = [115, 75, 50][boss.phase - 1];
+        const intervalle = [115, 75, 50][boss.phase - 1] * NIVEAUX[niveau].bossBombes;
         boss.tir = intervalle * (0.7 + Math.random() * 0.6);
         const bx = boss.x + boss.l / 2, by = boss.y + boss.h;
         if (boss.phase === 3) { tirerBombe(bx, by, -0.8); tirerBombe(bx, by, 0.8); }

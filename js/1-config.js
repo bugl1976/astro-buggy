@@ -1,5 +1,5 @@
 // Numéro de version affiché sur l'écran d'accueil : à mettre à jour à chaque modification
-const VERSION = "0.23";
+const VERSION = "0.24";
 
     // ---------- 1. Préparation ----------
     const canvas = document.getElementById("jeu");
@@ -12,9 +12,9 @@ const VERSION = "0.23";
     // Niveaux de difficulté : vitesse multiplie la vitesse, espace multiplie l'écart entre obstacles
     // et vaisseaux (plus grand = plus facile), vies donne le nombre de vies, bombes la fréquence des bombes
     const NIVEAUX = {
-      facile:    { vitesse: 0.8,  espace: 1.3, vies: 5, bombes: 0.6 },
-      normal:    { vitesse: 1,    espace: 1,   vies: 3, bombes: 1 },
-      difficile: { vitesse: 1.25, espace: 0.8, vies: 2, bombes: 1.5 }
+      facile:    { vitesse: 0.8,  espace: 1.3, vies: 5, bombes: 0.6, bossVies: 8,  bossBombes: 1.6 },
+      normal:    { vitesse: 1,    espace: 1,   vies: 3, bombes: 1, bossVies: 10, bossBombes: 1.3 },
+      difficile: { vitesse: 1.25, espace: 0.8, vies: 2, bombes: 1.5, bossVies: 15, bossBombes: 1 }
     };
     let niveau = "normal";
     const VITESSE_DEPART = 3;           // vitesse au début (lente)
