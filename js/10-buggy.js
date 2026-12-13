@@ -19,6 +19,7 @@
     // ---------- Pause et niveaux de difficulté ----------
     const btnPause = document.getElementById("btnPause");
     const btnNiveau = document.getElementById("btnNiveau");
+    const btnMission = document.getElementById("btnMission");
     const ORDRE_NIVEAUX = ["facile", "normal", "difficile"];
 
     // Met le jeu en pause, ou le reprend
@@ -47,6 +48,8 @@
       btnNiveau.hidden = etat !== "titre";
       btnBuggy.hidden = etat !== "titre";
       btnBuggy.textContent = "Buggy : " + BUGGIES[buggyChoisi].nom;
+      btnMission.hidden = etat !== "titre";
+      btnMission.textContent = "Mission : " + missionDepart;
       menuTitre.hidden = etat !== "titre";
       btnPause.hidden = etat === "titre" || etat === "perdu" || etat === "gagne";
     }
@@ -56,6 +59,12 @@
     }
     btnNiveau.addEventListener("pointerdown", (e) => { e.preventDefault(); changerNiveau(); });
     btnBuggy.addEventListener("pointerdown", (e) => { e.preventDefault(); changerBuggy(); });
+    // Mission de départ (pour tester) : 1, puis 2, puis 3
+    function changerMission() {
+      missionDepart = missionDepart % NB_MISSIONS + 1;
+      majBoutonsEcran();
+    }
+    btnMission.addEventListener("pointerdown", (e) => { e.preventDefault(); changerMission(); });
 
     // Relance une partie, mais pas dans la seconde qui suit la fin
     function relancer() {
