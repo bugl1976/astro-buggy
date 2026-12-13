@@ -210,17 +210,27 @@
         ctx.font = "bold 14px Verdana";
         ctx.fillText(b.type === "or" ? "$" : b.type === "tir" ? "T" : b.type === "bouclier" ? "B" : "+", b.x, b.y + 5);
       }
-      // Bouclier autour du buggy
+      // Bouclier : bulle bleue translucide qui pulse
       if (bouclier > 0) {
-        ctx.strokeStyle = "#4cc9f0";
-        ctx.lineWidth = 2;
+        const pulse = 1 + Math.sin(temps / 6) * 0.05;
+        ctx.fillStyle = "rgba(76, 201, 240, 0.25)";
         ctx.beginPath();
-        ctx.arc(buggy.x + buggy.l / 2, buggy.y - 18, 34, 0, Math.PI * 2);
+        ctx.arc(buggy.x + buggy.l / 2, buggy.y - 18, 36 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#4cc9f0";
+        ctx.lineWidth = 3;
         ctx.stroke();
       }
-      // Balles
-      ctx.fillStyle = "#ffd166";
-      for (const b of balles) ctx.fillRect(b.x, b.y, b.type === "devant" ? 8 : 3, b.type === "devant" ? 3 : 8);
+      // Balles : plus grosses et lumineuses avec le tir amélioré
+      for (const b of balles) {
+        const ameliore = tirTimer > 0 && b.type === "devant";
+        ctx.fillStyle = ameliore ? "#ff9f1c" : "#ffd166";
+        ctx.shadowColor = ameliore ? "#ff9f1c" : "transparent";
+        ctx.shadowBlur = ameliore ? 12 : 0;
+        if (b.type === "devant") ctx.fillRect(b.x, b.y - (ameliore ? 1 : 0), ameliore ? 14 : 8, ameliore ? 5 : 3);
+        else ctx.fillRect(b.x, b.y, 3, 8);
+      }
+      ctx.shadowBlur = 0;
 
       // Vaisseaux
       for (const v of vaisseaux) {
@@ -259,8 +269,8 @@
       ctx.textAlign = "left";
       ctx.fillText("Score : " + (points + Math.floor(distance / 10)), 14, 26);
       ctx.fillText("Vies : " + (vies > 0 ? vies : 0), 14, 48);
-      if (tirTimer > 0) ctx.fillText("Tir amélioré", 14, 70);
-      if (bouclier > 0) ctx.fillText("Bouclier", 14, 92);
+      if (tirTimer > 0) { ctx.fillStyle = "#ff9f1c"; ctx.fillText("Tir amélioré : " + Math.ceil(tirTimer / 60) + " s", 14, 70); }
+      if (bouclier > 0) { ctx.fillStyle = "#4cc9f0"; ctx.fillText("Bouclier : " + Math.ceil(bouclier / 60) + " s", 14, 92); }
       ctx.textAlign = "right";
       ctx.fillText("Point " + String.fromCharCode(65 + section) + " → " + String.fromCharCode(65 + POINT_FINAL), W - 14, 26);
       const avance = Math.min(1, (distance - section * DISTANCE_POINT) / DISTANCE_POINT);
@@ -281,6 +291,13 @@
         ctx.fillStyle = "#ff9f1c";
         ctx.font = "bold 34px Verdana";
         ctx.fillText("Mission " + mission, W / 2, H / 2 - 60);
+      }
+      // Message de bonus ou de bouclier
+      if (messageBonusTemps > 0 && etat === "jeu") {
+        ctx.textAlign = "center";
+        ctx.fillStyle = messageBonusCouleur;
+        ctx.font = "bold 20px Verdana";
+        ctx.fillText(messageBonus, W / 2, H / 2 - 100);
       }
       if (etat !== "jeu") {
         ctx.fillStyle = "rgba(13, 2, 33, 0.8)";

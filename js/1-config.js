@@ -1,5 +1,5 @@
 // Numéro de version affiché sur l'écran d'accueil : à mettre à jour à chaque modification
-const VERSION = "0.28";
+const VERSION = "0.30";
 
     // ---------- 1. Préparation ----------
     const canvas = document.getElementById("jeu");

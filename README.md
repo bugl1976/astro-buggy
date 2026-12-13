@@ -17,7 +17,7 @@ Atteindre le point H en passant les points de passage A à G, avec 3 vies. Une f
 - Les **rochers qui roulent** (violets) foncent vers toi : saute-les ou détruis-les.
 - Tire vers le haut pour abattre les **vaisseaux** et éviter leurs bombes.
 - Tu gagnes une vie bonus à chaque point de passage (5 vies au maximum).
-- Des bonus tombent du ciel, attrape-les en touchant le buggy : **T** (tir amélioré, la balle traverse les rochers), **B** (bouclier, encaisse un coup), **+** (vie supplémentaire), **$** (or, rare) : 1000 points.
+- Des bonus tombent du ciel, attrape-les en touchant le buggy : **T** (tir amélioré, la balle traverse les rochers), **B** (bouclier, protège pendant environ 10 secondes : trous, rochers, mines et bombes ne touchent pas le buggy), **+** (vie supplémentaire), **$** (or, rare) : 1000 points.
 - Le jeu est facile au début, puis la vitesse et le nombre d'obstacles augmentent progressivement.
 
 ## Commandes
@@ -140,6 +140,8 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.30** : le bouclier protège pendant toute sa durée (environ 10 secondes), contre les trous, les rochers, les mines et les bombes.
+- **v0.29** : bouclier nettement visible (bulle bleue) avec un message quand il absorbe un coup ; tir amélioré avec des balles plus grosses et lumineuses ; temps restant affiché pour les deux bonus.
 - **v0.28** : installation sur Android corrigée (icônes PNG 192 et 512 pixels, fichier d'installation simplifié).
 - **v0.27** : mission 2 : après la mission 1, un nouveau décor rouge, des cratères plus larges, des essaims de vaisseaux et un vaisseau géant plus coriace. Le compte à rebours dure 5 secondes et le niveau de difficulté reste le même.
 - **v0.26** : le jeu peut être installé sur l'écran d'accueil du téléphone (fichier `manifest.json`), pour qu'il s'ouvre sans barre d'adresse.

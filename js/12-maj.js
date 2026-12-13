@@ -33,7 +33,7 @@
       for (const o of obstacles) {
         o.x -= vitesse;
         if (o.roule) o.x -= 1.5;
-        if (invincible > 0) continue;
+        if (invincible > 0 || bouclier > 0) continue;   // le bouclier protège pendant toute sa durée
         if (o.type === "cratere" && buggy.y >= SOL) {
           const centre = buggy.x + buggy.l / 2;
           if (centre > o.x + 14 && centre < o.x + o.l - 14) perdreVie();
@@ -101,7 +101,7 @@
       for (const b of bombes) { b.x += b.dx; b.y += 2.5 + difficulte * 1.2; }
       for (const b of bombes) {
         if (b.y >= SOL) { explosion(b.x, SOL - 4); b.mort = true; }
-        else if (invincible === 0 && chevauche(rectBuggy(), { x: b.x - 4, y: b.y - 4, l: 8, h: 8 })) {
+        else if (invincible === 0 && bouclier === 0 && chevauche(rectBuggy(), { x: b.x - 4, y: b.y - 4, l: 8, h: 8 })) {
           b.mort = true;
           perdreVie();
         }

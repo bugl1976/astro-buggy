@@ -22,7 +22,16 @@
     function explosion(x, y) { explosions.push({ x, y, age: 0 }); bip(220, 40, 0.3, "sawtooth", 0.15); etincelles(x, y, "#ffd166"); }
 
     function perdreVie() {
-      if (bouclier > 0) { bouclier = 0; vies++; } secousse = 18;   // le bouclier annule la perte de vie
+      if (bouclier > 0) {
+        // Le bouclier absorbe le coup : la vie ne bouge pas, on le signale
+        bouclier = 0;
+        invincible = 100;
+        obstacles = obstacles.filter((o) => o.x > buggy.x + 400);
+        etincelles(buggy.x + buggy.l / 2, buggy.y - 20, "#4cc9f0");
+        afficherMessage("Bouclier : coup absorbé !", 120, "#4cc9f0");
+        return;
+      }
+      secousse = 18;
       vies--;
       explosion(buggy.x + buggy.l / 2, buggy.y - 15);
       // On dégage la zone devant le buggy pour qu'il puisse repartir

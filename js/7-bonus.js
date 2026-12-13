@@ -1,9 +1,18 @@
     // ---------- Bonus ----------
     let objetsBonus = [], tirTimer = 0, bouclier = 0, prochainBonus = 700, meilleurs = [];
 
+    // Messages temporaires (bonus ramassé, coup absorbé par le bouclier)
+    let messageBonus = "", messageBonusTemps = 0, messageBonusCouleur = "#ffd166";
+    function afficherMessage(texte, duree, couleur) {
+      messageBonus = texte;
+      messageBonusTemps = duree;
+      messageBonusCouleur = couleur || "#ffd166";
+    }
+
     // Fait avancer les bonus, gère leur durée et les ramasse
     function majBonus() {
       if (tirTimer > 0) tirTimer--;
+      if (messageBonusTemps > 0) messageBonusTemps--;
       if (bouclier > 0) bouclier--;
       prochainBonus--;
       if (prochainBonus <= 0) {
@@ -26,6 +35,7 @@
 
     function appliquerBonus(type) {
       bip(500, 1000, 0.2, "triangle", 0.15);
+      afficherMessage(type === "tir" ? "Tir amélioré : la balle traverse les rochers !" : type === "bouclier" ? "Bouclier activé : un coup sera absorbé" : type === "vie" ? "+1 vie" : "+1000 points", 150, type === "or" ? "#ffd60a" : type === "tir" ? "#ff9f1c" : "#4cc9f0");
       bonusRamasses++;
       etincelles(buggy.x + buggy.l / 2, buggy.y - 20, type === "or" ? "#ffd60a" : "#4cc9f0");
       if (type === "tir") tirTimer = 480;          // environ 8 secondes
