@@ -140,6 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.28** : installation sur Android corrigée (icônes PNG 192 et 512 pixels, fichier d'installation simplifié).
 - **v0.27** : mission 2 : après la mission 1, un nouveau décor rouge, des cratères plus larges, des essaims de vaisseaux et un vaisseau géant plus coriace. Le compte à rebours dure 5 secondes et le niveau de difficulté reste le même.
 - **v0.26** : le jeu peut être installé sur l'écran d'accueil du téléphone (fichier `manifest.json`), pour qu'il s'ouvre sans barre d'adresse.
 - **v0.25** : vaisseau géant encore moins coriace au niveau normal (6 points de vie) et au facile (5) ; le buggy gagne deux vies avant le combat (5 au maximum).
