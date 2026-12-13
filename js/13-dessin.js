@@ -1,4 +1,9 @@
     // ---------- 7. Dessin ----------
+    // Un décor par mission : mission 1 (la Lune), mission 2 (une planète rouge)
+    const DECORS = [
+      { ciel: "#1a0b2e", planete: "#6a4c93", montagne1: "#3a1c71", montagne2: "#5b2a86", sol: "#b5651d", solSombre: "#8c4a12", cratere: "#1a0b2e" },
+      { ciel: "#2a0a0a", planete: "#e76f51", montagne1: "#5c1a1a", montagne2: "#7f2b1f", sol: "#9c3d1a", solSombre: "#6b2410", cratere: "#2a0505" }
+    ];
     function montagnes(decalage, base, amplitude, periode, couleur) {
       ctx.fillStyle = couleur;
       ctx.beginPath();
@@ -126,8 +131,9 @@
     }
 
     function dessiner() {
+      const D = DECORS[mission - 1] || DECORS[0];
       // Ciel et étoiles
-      ctx.fillStyle = "#1a0b2e";
+      ctx.fillStyle = D.ciel;
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#f4efff";
       for (const e of etoiles) {
@@ -135,23 +141,23 @@
         ctx.fillRect(x, e.y, e.t, e.t);
       }
       // Grosse planète
-      ctx.fillStyle = "#6a4c93";
+      ctx.fillStyle = D.planete;
       ctx.beginPath();
       ctx.arc(580, 90, 46, 0, Math.PI * 2);
       ctx.fill();
 
       // Montagnes lointaines (lentes) puis proches (plus rapides)
-      montagnes(distance * 0.15, 20, 60, 90, "#3a1c71");
-      montagnes(distance * 0.4, 0, 38, 60, "#5b2a86");
+      montagnes(distance * 0.15, 20, 60, 90, D.montagne1);
+      montagnes(distance * 0.4, 0, 38, 60, D.montagne2);
 
       // Sol
-      ctx.fillStyle = "#b5651d";
+      ctx.fillStyle = D.sol;
       ctx.fillRect(0, SOL, W, H - SOL);
-      ctx.fillStyle = "#8c4a12";
+      ctx.fillStyle = D.solSombre;
       for (let x = -((distance) % 60); x < W; x += 60) ctx.fillRect(x, SOL + 24, 20, 3);
 
       // Cratères
-      ctx.fillStyle = "#1a0b2e";
+      ctx.fillStyle = D.cratere;
       for (const o of obstacles) {
         if (o.type !== "cratere") continue;
         ctx.beginPath();
@@ -269,6 +275,12 @@
         ctx.fillStyle = "#ffd166";
         ctx.font = "bold 28px Verdana";
         ctx.fillText("Point " + String.fromCharCode(65 + section), W / 2, 150);
+      }
+      // Bannière d'entrée dans la mission 2
+      if (etat === "jeu" && messageMission > 0) {
+        ctx.fillStyle = "#ff9f1c";
+        ctx.font = "bold 34px Verdana";
+        ctx.fillText("Mission " + mission, W / 2, H / 2 - 60);
       }
       if (etat !== "jeu") {
         ctx.fillStyle = "rgba(13, 2, 33, 0.8)";

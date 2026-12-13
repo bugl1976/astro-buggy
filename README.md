@@ -10,7 +10,7 @@ Le code, les graphismes et la musique sont originaux. Le jeu s'inspire des jeux 
 
 ## But du jeu
 
-Atteindre le point H en passant les points de passage A à G, avec 3 vies. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement ralentit pendant le combat, sans jamais s'arrêter. Il a trois phases : plus il est abîmé, plus il attaque vite et vise le buggy.
+Atteindre le point H en passant les points de passage A à G, avec 3 vies. Une fois ce parcours terminé, la **mission 2** démarre aussitôt après un compte à rebours de 5 secondes : décor rouge, cratères plus larges, essaims de vaisseaux et vaisseau géant plus coriace. Le score et les vies sont conservés, et le niveau de difficulté choisi reste le même. Le classement en ligne est commun aux deux missions. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement ralentit pendant le combat, sans jamais s'arrêter. Il a trois phases : plus il est abîmé, plus il attaque vite et vise le buggy.
 
 - Saute par-dessus les **cratères**.
 - Tire devant toi pour détruire les **rochers** et les **mines** (pointes rouges au sol).
@@ -140,6 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.27** : mission 2 : après la mission 1, un nouveau décor rouge, des cratères plus larges, des essaims de vaisseaux et un vaisseau géant plus coriace. Le compte à rebours dure 5 secondes et le niveau de difficulté reste le même.
 - **v0.26** : le jeu peut être installé sur l'écran d'accueil du téléphone (fichier `manifest.json`), pour qu'il s'ouvre sans barre d'adresse.
 - **v0.25** : vaisseau géant encore moins coriace au niveau normal (6 points de vie) et au facile (5) ; le buggy gagne deux vies avant le combat (5 au maximum).
 - **v0.24** : vaisseau géant moins coriace au niveau normal (10 points de vie, bombes plus espacées) et plus facile au niveau facile ; le niveau difficile garde les réglages précédents.

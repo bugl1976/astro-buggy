@@ -97,6 +97,7 @@
         "Vaisseau géant vaincu : " + (bossFait ? "oui" : "non"),
         "Bonus ramassés : " + bonusRamasses,
         "Vies restantes : " + Math.max(0, vies),
+        "Mission atteinte : " + mission,
         "Parcours : " + (etat === "gagne" ? "jusqu'au point H" : "jusqu'au point " + String.fromCharCode(65 + section))
       ].join("<br>");
       document.getElementById("saisie").hidden = !db;

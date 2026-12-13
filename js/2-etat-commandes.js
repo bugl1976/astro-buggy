@@ -4,6 +4,7 @@
     let obstacles, balles, vaisseaux, bombes, explosions;
     let prochainObstacle, prochainVaisseau, cooldownTir, invincible, messageTemps;
     let toucheTir = false;
+    let mission = 1, messageMission = 0;   // mission 1 puis mission 2
 
     const buggy = { x: 110, y: SOL, vy: 0, l: 52 };
 
@@ -40,10 +41,39 @@
       messageBoss = 0;
       compte = 180;
       bonusRamasses = 0;
+      mission = 1;
+      messageMission = 0;
       buggy.y = SOL;
       buggy.vy = 0;
       etat = "jeu";
       demarrerMusique();
+    }
+
+    // Mission 2 : démarre juste après la mission 1. Le score, les vies et le niveau de difficulté sont gardés.
+    function missionSuivante() {
+      points += Math.floor(distance / 10);   // on garde les points de la distance parcourue
+      mission = 2;
+      distance = 0;
+      section = 0;
+      vitesse = VITESSE_DEPART;
+      obstacles = [];
+      balles = [];
+      vaisseaux = [];
+      bombes = [];
+      explosions = [];
+      particules = [];
+      prochainObstacle = 900;
+      prochainVaisseau = 300;
+      boss = null;
+      bossFait = false;
+      messageBoss = 0;
+      messageTemps = 0;
+      messageMission = 240;
+      compte = 300;          // 5 secondes avant de repartir
+      invincible = 100;
+      buggy.y = SOL;
+      buggy.vy = 0;
+      bip(400, 800, 0.3, "triangle", 0.2);
     }
 
     // ---------- 4. Commandes ----------

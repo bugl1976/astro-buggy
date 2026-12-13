@@ -3,13 +3,16 @@
       if (etat === "jeu" && compte > 0) { compte--; return; }
       if (etat !== "jeu") return;
       temps++;
-      difficulte = Math.min(1, distance / (DISTANCE_POINT * POINT_FINAL));   // de 0 (début) à 1 (fin)
+      const avancement = distance / (DISTANCE_POINT * POINT_FINAL);
+      // Mission 2 : elle commence à mi-difficulté. Le niveau choisi reste le même (vitesse, vies, bombes).
+      difficulte = Math.min(1, mission === 2 ? 0.5 + avancement * 0.5 : avancement);
       vitesse = (VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * difficulte) * NIVEAUX[niveau].vitesse;
       if (boss) vitesse *= 0.6;   // le défilement ralentit pendant le combat
       distance += vitesse;
       if (invincible > 0) invincible--;
       if (cooldownTir > 0) cooldownTir--;
       if (messageTemps > 0) messageTemps--;
+      if (messageMission > 0) messageMission--;
       if (toucheTir && cooldownTir === 0) tirer();
 
       // Saut et gravité
@@ -74,7 +77,13 @@
       // Vaisseaux ennemis
       prochainVaisseau--;
       if (prochainVaisseau <= 0) {
-        if (difficulte >= 0.08) vaisseaux.push({ x: W + 30, yBase: 40 + Math.random() * 80, y: 60, vx: -(vitesse + 0.5 + Math.random()), phase: Math.random() * 6, bombe: false });
+        if (difficulte >= 0.08) {
+          // Mission 2 : parfois un essaim de trois vaisseaux
+          const nombre = mission === 2 && Math.random() < 0.5 ? 3 : 1;
+          for (let k = 0; k < nombre; k++) {
+            vaisseaux.push({ x: W + 30 + k * 44, yBase: 40 + Math.random() * 80, y: 60, vx: -(vitesse + 0.5 + Math.random()), phase: Math.random() * 6, bombe: false });
+          }
+        }
         prochainVaisseau = (260 - difficulte * 130 + Math.random() * 100) * NIVEAUX[niveau].espace;
       }
       for (const v of vaisseaux) {
@@ -113,7 +122,10 @@
         points += 200;
         if (vies < 5) vies++;      // une vie bonus à chaque point de passage
         if (section === POINT_FINAL - 1 && !bossFait && !boss) lancerBoss();
-        if (section >= POINT_FINAL && !boss) etat = "gagne";
+        if (section >= POINT_FINAL && !boss) {
+          if (mission === 1) missionSuivante();   // la mission 2 enchaîne directement
+          else etat = "gagne";
+        }
       }
     }
 
