@@ -11,7 +11,7 @@
       const tirage = Math.random();
       if (difficulte >= 0.25 && tirage < 0.2) { obstacles.push({ type: "mine", x: W + 20, l: 22, h: 18 }); return; }
       if (difficulte >= 0.4 && tirage < 0.4) { obstacles.push({ type: "rocher", roule: true, x: W + 20, l: 26, h: 26 }); return; }
-      if (mission === 2 && Math.random() < 0.4) { obstacles.push({ type: "cratere", x: W + 20, l: 100 + difficulte * 30 + Math.random() * 20 }); return; }
+      if (mission >= 2 && Math.random() < 0.4) { obstacles.push({ type: "cratere", x: W + 20, l: 100 + difficulte * 30 + Math.random() * 20 }); return; }
       if (Math.random() < 0.5) {
         obstacles.push({ type: "cratere", x: W + 20, l: 60 + difficulte * 25 + Math.random() * 15 });
       } else {

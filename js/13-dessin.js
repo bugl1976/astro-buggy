@@ -1,8 +1,9 @@
     // ---------- 7. Dessin ----------
-    // Un décor par mission : mission 1 (la Lune), mission 2 (une planète rouge)
+    // Un décor par mission : mission 1 (la Lune), mission 2 (une planète rouge), mission 3 (une planète glacée)
     const DECORS = [
       { ciel: "#1a0b2e", planete: "#6a4c93", montagne1: "#3a1c71", montagne2: "#5b2a86", sol: "#b5651d", solSombre: "#8c4a12", cratere: "#1a0b2e" },
-      { ciel: "#2a0a0a", planete: "#e76f51", montagne1: "#5c1a1a", montagne2: "#7f2b1f", sol: "#9c3d1a", solSombre: "#6b2410", cratere: "#2a0505" }
+      { ciel: "#2a0a0a", planete: "#e76f51", montagne1: "#5c1a1a", montagne2: "#7f2b1f", sol: "#9c3d1a", solSombre: "#6b2410", cratere: "#2a0505" },
+      { ciel: "#0b1d33", planete: "#90e0ef", montagne1: "#1d3557", montagne2: "#274c77", sol: "#cfe8f5", solSombre: "#8ecae6", cratere: "#0b1d33" }
     ];
     function montagnes(decalage, base, amplitude, periode, couleur) {
       ctx.fillStyle = couleur;

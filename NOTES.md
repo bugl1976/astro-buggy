@@ -40,7 +40,7 @@ Ce fichier sert à reprendre le projet dans une nouvelle conversation avec une I
 ## Prochaines étapes envisagées
 
 - Retours des testeurs (en attente au moment de l'écriture de ce fichier).
-- Mission 2 faite (v0.27). Prochaine étape possible : une mission 3, en reprenant la même organisation (une entrée de plus dans `DECORS`, et une condition dans `missionSuivante`).
+- Missions 2 et 3 faites (v0.31). Le nombre de missions est dans `NB_MISSIONS` (`js/2-etat-commandes.js`) ; chaque mission a son décor dans `DECORS`.
 - Équilibrage selon les retours : difficulté, boss, fréquence des bonus.
 
 ## Points de vigilance techniques

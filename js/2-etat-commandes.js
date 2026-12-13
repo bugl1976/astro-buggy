@@ -4,7 +4,8 @@
     let obstacles, balles, vaisseaux, bombes, explosions;
     let prochainObstacle, prochainVaisseau, cooldownTir, invincible, messageTemps;
     let toucheTir = false;
-    let mission = 1, messageMission = 0;   // mission 1 puis mission 2
+    let mission = 1, messageMission = 0;   // mission 1, puis 2, puis 3
+    const NB_MISSIONS = 3;
 
     const buggy = { x: 110, y: SOL, vy: 0, l: 52 };
 
@@ -52,7 +53,7 @@
     // Mission 2 : démarre juste après la mission 1. Le score, les vies et le niveau de difficulté sont gardés.
     function missionSuivante() {
       points += Math.floor(distance / 10);   // on garde les points de la distance parcourue
-      mission = 2;
+      mission++;
       distance = 0;
       section = 0;
       vitesse = VITESSE_DEPART;

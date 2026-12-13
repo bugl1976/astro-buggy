@@ -4,7 +4,7 @@
     // Le vaisseau géant arrive au point G
     function lancerBoss() {
       vies = Math.min(5, vies + 2);   // on reprend des forces avant le combat
-      boss = { x: W + 60, y: 70, l: 72, h: 34, hp: NIVEAUX[niveau].bossVies + (mission === 2 ? 4 : 0), max: NIVEAUX[niveau].bossVies + (mission === 2 ? 4 : 0), tir: 120, phase: 1 };
+      boss = { x: W + 60, y: 70, l: 72, h: 34, hp: NIVEAUX[niveau].bossVies + (mission === 2 ? 4 : mission === 3 ? 8 : 0), max: NIVEAUX[niveau].bossVies + (mission === 2 ? 4 : mission === 3 ? 8 : 0), tir: 120, phase: 1 };
       messageBoss = 180;
     }
 
@@ -27,7 +27,7 @@
       // Il lâche des bombes : droit vers le bas en phase 1, visées vers le buggy ensuite, deux à la fois en phase 3
       boss.tir--;
       if (boss.tir <= 0) {
-        const intervalle = [115, 75, 50][boss.phase - 1] * NIVEAUX[niveau].bossBombes * (mission === 2 ? 0.8 : 1);
+        const intervalle = [115, 75, 50][boss.phase - 1] * NIVEAUX[niveau].bossBombes * (mission === 2 ? 0.8 : mission === 3 ? 0.65 : 1);
         boss.tir = intervalle * (0.7 + Math.random() * 0.6);
         const bx = boss.x + boss.l / 2, by = boss.y + boss.h;
         if (boss.phase === 3) { tirerBombe(bx, by, -0.8); tirerBombe(bx, by, 0.8); }
@@ -67,7 +67,7 @@
     function dessinerBoss() {
       if (boss) {
         const x = boss.x, y = boss.y, l = boss.l, h = boss.h;
-        ctx.fillStyle = boss.phase === 3 ? "#7a0000" : mission === 2 ? "#e4572e" : "#7b2cbf";
+        ctx.fillStyle = boss.phase === 3 ? "#7a0000" : mission === 3 ? "#48cae4" : mission === 2 ? "#e4572e" : "#7b2cbf";
         ctx.beginPath();
         ctx.ellipse(x + l / 2, y + h / 2, l / 2, h / 2, 0, 0, Math.PI * 2);
         ctx.fill();

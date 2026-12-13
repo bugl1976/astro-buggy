@@ -10,7 +10,7 @@ Le code, les graphismes et la musique sont originaux. Le jeu s'inspire des jeux 
 
 ## But du jeu
 
-Atteindre le point H en passant les points de passage A à G, avec 3 vies. Une fois ce parcours terminé, la **mission 2** démarre aussitôt après un compte à rebours de 5 secondes : décor rouge, cratères plus larges, essaims de vaisseaux et vaisseau géant plus coriace. Le score et les vies sont conservés, et le niveau de difficulté choisi reste le même. Le classement en ligne est commun aux deux missions. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement ralentit pendant le combat, sans jamais s'arrêter. Il a trois phases : plus il est abîmé, plus il attaque vite et vise le buggy.
+Atteindre le point H en passant les points de passage A à G, avec 3 vies. Une fois ce parcours terminé, la **mission 2** démarre aussitôt après un compte à rebours de 5 secondes : décor rouge, cratères plus larges, essaims de vaisseaux et vaisseau géant plus coriace. Le score et les vies sont conservés, et le niveau de difficulté choisi reste le même. Une fois la mission 2 terminée, la **mission 3** enchaîne de la même façon : décor bleu glacé, cratères de glace plus larges, essaims plus fréquents et un boss plus coriace. Le classement en ligne est commun aux trois missions. Au point G, un vaisseau géant arrive : il faut le vaincre pour continuer. Il se place au-dessus du buggy et lâche des bombes ; tire vers le haut pour le toucher. Le défilement ralentit pendant le combat, sans jamais s'arrêter. Il a trois phases : plus il est abîmé, plus il attaque vite et vise le buggy.
 
 - Saute par-dessus les **cratères**.
 - Tire devant toi pour détruire les **rochers** et les **mines** (pointes rouges au sol).
@@ -140,6 +140,7 @@ Le jeu en ligne se met à jour tout seul au bout d'une ou deux minutes. En cas d
 
 ## Journal des modifications
 
+- **v0.31** : mission 3 : décor bleu glacé, cratères plus larges, essaims plus fréquents et boss plus coriace (enchaînée après la mission 2).
 - **v0.30** : le bouclier protège pendant toute sa durée (environ 10 secondes), contre les trous, les rochers, les mines et les bombes.
 - **v0.29** : bouclier nettement visible (bulle bleue) avec un message quand il absorbe un coup ; tir amélioré avec des balles plus grosses et lumineuses ; temps restant affiché pour les deux bonus.
 - **v0.28** : installation sur Android corrigée (icônes PNG 192 et 512 pixels, fichier d'installation simplifié).
