@@ -8,6 +8,7 @@
       difficulte = Math.min(1, mission === 3 ? 0.75 + avancement * 0.25 : mission === 2 ? 0.5 + avancement * 0.5 : avancement);
       vitesse = (VITESSE_DEPART + (VITESSE_FIN - VITESSE_DEPART) * difficulte) * NIVEAUX[niveau].vitesse;
       if (boss) vitesse *= 0.6;   // le défilement ralentit pendant le combat
+      if (finMission > 0) vitesse *= 0.5;   // on ralentit doucement après la ligne d'arrivée
       distance += vitesse;
       if (invincible > 0) invincible--;
       if (cooldownTir > 0) cooldownTir--;
@@ -122,8 +123,14 @@
         points += 200;
         if (vies < 5) vies++;      // une vie bonus à chaque point de passage
         if (section === POINT_FINAL - 1 && !bossFait && !boss) lancerBoss();
-        if (section >= POINT_FINAL && !boss) {
-          if (mission < NB_MISSIONS) missionSuivante();   // la mission suivante enchaîne directement
+      }
+
+      // Ligne d'arrivée franchie : pause pour bien voir la fin, puis mission suivante
+      if (ligne !== null && !boss && distance >= ligne && finMission === 0) finMission = 150;
+      if (finMission > 0) {
+        finMission--;
+        if (finMission === 0) {
+          if (mission < NB_MISSIONS) missionSuivante();
           else etat = "gagne";
         }
       }

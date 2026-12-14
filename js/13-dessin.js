@@ -131,6 +131,20 @@
       }
     }
 
+    // Ligne d'arrivée en damier, qui défile jusqu'au buggy
+function dessinerLigneArrivee() {
+      if (ligne === null) return;
+      const x = buggy.x + (ligne - distance);
+      if (x < -30 || x > W + 30) return;
+      const haut = SOL - 120;
+      for (let j = 0; j < 8; j++) {
+        for (let i = 0; i < 2; i++) {
+          ctx.fillStyle = (i + j) % 2 === 0 ? "#f4efff" : "#1a0b2e";
+          ctx.fillRect(x + i * 12, haut + j * 15, 12, 15);
+        }
+      }
+    }
+
     function dessiner() {
       const D = DECORS[mission - 1] || DECORS[0];
       // Ciel et étoiles
@@ -198,6 +212,7 @@
           ctx.fill();
         }
       }
+      dessinerLigneArrivee();
       dessinerBuggy();
 
       // Bonus qui tombent
@@ -292,6 +307,17 @@
         ctx.fillStyle = "#ff9f1c";
         ctx.font = "bold 34px Verdana";
         ctx.fillText("Mission " + mission, W / 2, H / 2 - 60);
+      }
+      // Fin de mission : message, puis fondu vers la mission suivante
+      if (etat === "jeu" && finMission > 0) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "bold 34px Verdana";
+        ctx.fillText("Mission " + mission + " terminée !", W / 2, H / 2 - 60);
+        if (finMission < 40) {
+          ctx.fillStyle = "rgba(13, 2, 33, " + (1 - finMission / 40) + ")";
+          ctx.fillRect(0, 0, W, H);
+        }
       }
       // Message de bonus ou de bouclier
       if (messageBonusTemps > 0 && etat === "jeu") {

@@ -62,6 +62,8 @@
       bombes = [];
       boss = null;
       bossFait = true;
+      // La ligne d'arrivée est au point H, ou juste devant le buggy s'il l'a déjà dépassé
+      ligne = Math.max(POINT_FINAL * DISTANCE_POINT, distance + 700);
     }
 
     function dessinerBoss() {

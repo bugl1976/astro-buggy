@@ -6,6 +6,8 @@
     let toucheTir = false;
     let mission = 1, messageMission = 0;   // mission 1, puis 2, puis 3
     const NB_MISSIONS = 3;
+    let ligne = null;                      // distance de la ligne d'arrivée (fixée quand le boss est vaincu)
+    let finMission = 0;                    // pause de fin de mission, en images
 
     const buggy = { x: 110, y: SOL, vy: 0, l: 52 };
 
@@ -44,6 +46,8 @@
       bonusRamasses = 0;
       mission = 1;
       messageMission = 0;
+      ligne = null;
+      finMission = 0;
       buggy.y = SOL;
       buggy.vy = 0;
       etat = "jeu";
@@ -70,6 +74,8 @@
       messageBoss = 0;
       messageTemps = 0;
       messageMission = 240;
+      ligne = null;
+      finMission = 0;
       compte = 300;          // 5 secondes avant de repartir
       invincible = 100;
       buggy.y = SOL;
